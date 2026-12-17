@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chips Casino Clicker</title>
+  <title>Chips Casino Simulator</title>
   <style>
     :root {
-      --bg: #0f131a;
-      --card: #181f2c;
-      --card-2: #20293a;
-      --border: #2e3b52;
-      --text: #f3f6fb;
-      --muted: #9aa7bd;
+      --bg: #0c1017;
+      --card: #161d29;
+      --card-2: #1e2738;
+      --border: #2b384f;
+      --text: #f4f7fc;
+      --muted: #98a6be;
       --accent: #f5b942;
       --green: #2ecc71;
       --red: #ff5c5c;
+      --purple: #9b6dff;
     }
 
     * {
@@ -26,7 +27,7 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1b2436, var(--bg) 65%);
+      background: radial-gradient(circle at top, #1a2438, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -35,11 +36,11 @@
 
     .app {
       width: 100%;
-      max-width: 460px;
+      max-width: 470px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 12px 12px 76px;
+      padding: 12px 12px 80px;
       gap: 12px;
     }
 
@@ -79,6 +80,10 @@
       padding: 14px;
     }
 
+    .card + .card {
+      margin-top: 12px;
+    }
+
     .scene-title {
       font-size: 16px;
       font-weight: 700;
@@ -89,6 +94,30 @@
       font-size: 13px;
       color: var(--muted);
       margin: 0 0 12px;
+      line-height: 1.4;
+    }
+
+    .progress-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
     }
 
     .btn {
@@ -96,14 +125,19 @@
       border: 0;
       border-radius: 12px;
       padding: 12px 14px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.08s ease, opacity 0.15s ease;
     }
 
-    .btn:active {
+    .btn:active:not(:disabled) {
       transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-gold {
@@ -116,29 +150,186 @@
       color: #08180e;
     }
 
+    .btn-purple {
+      background: linear-gradient(180deg, #b088ff, #7c4dff);
+      color: #ffffff;
+    }
+
     .btn-dark {
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
     }
 
+    .bet-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .bet-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .bet-input:focus {
+      border-color: var(--accent);
+    }
+
+    .bet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bet-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #282317;
+    }
+
     .slots-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin: 12px 0;
+      margin: 10px 0 12px;
     }
 
     .reel {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      height: 64px;
+      height: 62px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 28px;
       font-weight: 800;
+    }
+
+    .roulette-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .r-bet-btn {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    .r-bet-btn small {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .r-bet-btn.red {
+      background: #35171c;
+      border-color: #7c2d39;
+      color: #ff8a9b;
+    }
+
+    .r-bet-btn.black {
+      background: #141923;
+      border-color: #3c485e;
+      color: #e6edf7;
+    }
+
+    .r-bet-btn.zero {
+      background: #132c20;
+      border-color: #256846;
+      color: #6df2ab;
+    }
+
+    .r-bet-btn.selected {
+      outline: 2px solid var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .wheel-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .wheel-num {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .daily-wheel-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .daily-sectors {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .sector {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sector.hit {
+      border-color: var(--accent);
+      background: #2b2414;
+      color: var(--accent);
     }
 
     .msg {
@@ -147,10 +338,11 @@
       text-align: center;
       margin-top: 8px;
       color: var(--muted);
+      line-height: 1.35;
     }
 
-    .msg.win { color: var(--green); }
-    .msg.lose { color: var(--red); }
+    .msg.win { color: var(--green); font-weight: 600; }
+    .msg.lose { color: var(--red); font-weight: 600; }
 
     .item-row {
       display: flex;
@@ -178,10 +370,16 @@
       border-radius: 10px;
       border: 0;
       font-weight: 700;
+      font-size: 12px;
       cursor: pointer;
       background: var(--accent);
       color: #161208;
       white-space: nowrap;
+    }
+
+    .small-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .nav {
@@ -190,17 +388,14 @@
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 460px;
-      background: #121722;
+      max-width: 470px;
+      background: #101520;
       border-top: 1px solid var(--border);
       display: grid;
-1
-21:13
-
-ViekhBardak
-grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       padding: 6px 8px;
       gap: 6px;
+      z-index: 10;
     }
 
     .nav button {
@@ -239,24 +434,93 @@ grid-template-columns: repeat(3, 1fr);
       </div>
     </div>
 
-    <!-- Вкладка 1: Казино + Кликер -->
+    <!-- Вкладка 1: Казино -->
     <section id="tab-casino">
+      <!-- Кликер + прогресс до следующего ранга -->
       <div class="card">
         <h2 class="scene-title">Зал фишек</h2>
-        <p class="scene-sub" id="clickInfo">За клик: +1 фишка · Пассив: +0/сек</p>
-        <button class="btn btn-gold" id="clickBtn">Нафармить фишки</button>
+        <p class="scene-sub" id="clickInfo">За клик: +1 фиш. · Пассив: +0/сек</p>
+
+        <div class="progress-wrap">
+          <div class="progress-fill" id="rankBarFill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="rankBarLeft">Ранг: Новичок</span>
+          <span id="rankBarRight">0 / 250 фиш.</span>
+        </div>
+
+        <button class="btn btn-gold" id="clickBtn" style="margin-top: 12px;">Нафармить фишки</button>
       </div>
 
-      <div class="card" style="margin-top: 12px;">
-        <h2 class="scene-title">Мини-слоты (ставка: 10 фишек)</h2>
-        <p class="scene-sub">Три одинаковых знака — крупный множитель, два — возврат/бонус.</p>
-        <div class="slots-row">
-          <div class="reel" id="r1">7</div>
-          <div class="reel" id="r2">7</div>
-          <div class="reel" id="r3">7</div>
+      <!-- Ежедневный барабан -->
+      <div class="card">
+        <h2 class="scene-title">Ежедневный барабан</h2>
+        <p class="scene-sub">Раз в 24 часа крути барабан удачи — бонус в фишках растёт вместе с твоим статусом.</p>
+        <div class="daily-wheel-box">
+          <div class="daily-sectors" id="dailySectors"></div>
+          <div style="font-size: 13px; color: var(--muted);" id="dailyResultText">Сектор ещё не выбран</div>
         </div>
-        <button class="btn btn-green" id="spinBtn">Крутить за 10 фишек</button>
+        <button class="btn btn-purple" id="dailySpinBtn">Крутить ежедневный барабан</button>
+        <div class="msg" id="dailyTimerMsg"></div>
+      </div>
+
+      <!-- Свободный выбор ставки + пресеты -->
+      <div class="card">
+        <h2 class="scene-title">Выбор ставки</h2>
+        <p class="scene-sub" id="currentBetLabel">Текущая ставка: 25 фиш.</p>
+
+        <div class="bet-input-row">
+          <input
+            type="number"
+            min="1"
+            step="1"
+            class="bet-input"
+            id="customBetInput"
+            placeholder="Введи свою ставку..."
+          />
+          <button class="chip-btn" id="halfBetBtn" type="button">1/2</button>
+          <button class="chip-btn" id="doubleBetBtn" type="button">x2</button>
+        </div>
+
+        <div class="bet-bar">
+          <div class="bet-presets" id="betPresets">
+            <button class="chip-btn" data-bet="25" type="button">25</button>
+            <button class="chip-btn" data-bet="100" type="button">100</button>
+            <button class="chip-btn" data-bet="500" type="button">500</button>
+            <button class="chip-btn" data-bet="2500" type="button">2.5K</button>
+            <button class="chip-btn" data-bet="all" type="button">ALL-IN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Мини-слоты -->
+      <div class="card">
+        <h2 class="scene-title">Мини-слоты</h2>
+        <p class="scene-sub">Три одинаковых символа — крупный куш (x5 или x12 за 7️⃣), пара — x1.5 возврата.</p>
+        <div class="slots-row">
+          <div class="reel" id="r1">🍒</div>
+          <div class="reel" id="r2">💎</div>
+          <div class="reel" id="r3">7️⃣</div>
+        </div>
+        <button class="btn btn-green" id="spinBtn">Крутить слоты</button>
         <div class="msg" id="slotMsg"></div>
+      </div>
+
+      <!-- Рулетка -->
+      <div class="card">
+        <h2 class="scene-title">Рулетка</h2>
+        <p class="scene-sub">Выбери исход и крути барабан (0 — зелёный, 1–18 — красные, 19–36 — чёрные).</p>
+        <div class="wheel-box">
+          <div class="wheel-num" id="rouletteOutcome">—</div>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 2px;" id="rouletteHint">Ставка не сделана</div>
+        </div>
+        <div class="roulette-grid" id="rouletteChoices">
+          <button class="r-bet-btn red selected" data-choice="red" type="button">Красное<small>x2</small></button>
+          <button class="r-bet-btn black" data-choice="black" type="button">Чёрное<small>x2</small></button>
+          <button class="r-bet-btn zero" data-choice="zero" type="button">Зеро (0)<small>x14</small></button>
+        </div>
+        <button class="btn btn-gold" id="rouletteSpinBtn">Крутить рулетку</button>
+        <div class="msg" id="rouletteMsg"></div>
       </div>
     </section>
 
@@ -264,7 +528,7 @@ grid-template-columns: repeat(3, 1fr);
     <section id="tab-assets" class="hidden">
       <div class="card">
         <h2 class="scene-title">Имущество казино</h2>
-        <p class="scene-sub">Покупай объекты — они усиливают клик и приносят пассивные фишки.</p>
+        <p class="scene-sub">Цены растут жёстче, а объекты дают больше смысла: усиливают клик, пассив и множитель выигрышей.</p>
         <div id="assetsList"></div>
       </div>
     </section>
@@ -272,7 +536,7 @@ grid-template-columns: repeat(3, 1fr);
     <!-- Вкладка 3: Рейтинг -->
     <section id="tab-rating" class="hidden">
       <div class="card">
-        <h2 class="scene-title">Рейтинг по фишкам</h2>
+        <h2 class="scene-title">Карьерная лестница (10 ступеней)</h2>
         <p class="scene-sub" id="ratingProgress"></p>
         <div id="ratingList"></div>
       </div>
@@ -290,43 +554,80 @@ grid-template-columns: repeat(3, 1fr);
   </nav>
 
   <script>
-    const SAVE_KEY = "chips_casino_save_v1";
+    const SAVE_KEY = "chips_casino_save_v3";
+    const DAY_MS = 24 * 60 * 60 * 1000;
 
+    // 10 ступеней рейтинга до 100,000,000 фишек
     const RANKS = [
-      { name: "Новичок", min: 0 },
-      { name: "Игрок", min: 100 },
-      { name: "Завхоз", min: 500 },
-      { name: "Управляющий", min: 2500 },
-      { name: "Магнат", min: 15000 },
-      { name: "Легенда", min: 100000 }
+      { name: "Новичок", min: 0, bonusMult: 1.0 },
+      { name: "Завхоз зала", min: 250, bonusMult: 1.05 },
+      { name: "Крупье", min: 1500, bonusMult: 1.1 },
+      { name: "Пит-босс", min: 8000, bonusMult: 1.18 },
+      { name: "Менеджер зала", min: 40000, bonusMult: 1.28 },
+      { name: "Управляющий", min: 200000, bonusMult: 1.4 },
+      { name: "Совладелец", min: 1000000, bonusMult: 1.55 },
+      { name: "Синдикат", min: 5000000, bonusMult: 1.75 },
+      { name: "Магнат", min: 25000000, bonusMult: 2.0 },
+      { name: "Король фишек", min: 100000000, bonusMult: 2.5 }
     ];
 
+    // Экономика с плавным ростом и бустом выплат от имущества
     const ASSETS_DEF = [
-      { id: "table", title: "Карточный стол", baseCost: 25, clickAdd: 1, passiveAdd: 0 },
-      { id: "slot", title: "Игровой автомат", baseCost: 120, clickAdd: 2, passiveAdd: 2 },
-      { id: "bar", title: "VIP-бар", baseCost: 600, clickAdd: 5, passiveAdd: 12 },
-      { id: "hall", title: "Главный зал", baseCost: 3000, clickAdd: 15, passiveAdd: 60 }
+      { id: "table", title: "Покерный стол", baseCost: 120, growth: 1.65, clickAdd: 1, passiveAdd: 1, payoutBoost: 0.01 },
+      { id: "slot", title: "Ряд автоматов", baseCost: 900, growth: 1.72, clickAdd: 3, passiveAdd: 8, payoutBoost: 0.02 },
+      { id: "roulette", title: "Стол рулетки", baseCost: 6500, growth: 1.78, clickAdd: 10, passiveAdd: 45, payoutBoost: 0.03 },
+      { id: "vip", title: "VIP-лаунж", baseCost: 48000, growth: 1.85, clickAdd: 35, passiveAdd: 240, payoutBoost: 0.05 },
+      { id: "hotel", title: "Отель при казино", baseCost: 350000, growth: 1.92, clickAdd: 120, passiveAdd: 1300, payoutBoost: 0.08 },
+      { id: "tower", title: "Небоскрёб «Фишка»", baseCost: 2800000, growth: 2.0, clickAdd: 450, passiveAdd: 7500, payoutBoost: 0.12 }
     ];
 
-    const SYMBOLS = ["🍒  ", "🍋  ", "💎  ", "7️⃣  "];
+    const SYMBOLS = ["🍒", "🍋", "🔔", "💎", "7️⃣"];
+
+    const DAILY_REWARDS = [
+      { label: "x1", mult: 1 },
+      { label: "x2", mult: 2 },
+      { label: "x3", mult: 3 },
+      { label: "x5", mult: 5 },
+      { label: "x8", mult: 8 },
+      { label: "x15", mult: 15 }
+    ];
 
     let state = {
-      chips: 20,
-      assets: { table: 0, slot: 0, bar: 0, hall: 0 }
+      chips: 50,
+      betMode: "custom", // "custom" | "all"
+      customBet: 25,
+      rouletteChoice: "red",
+      lastDailySpin: 0,
+      lastDailyLabel: null,
+      assets: { table: 0, slot: 0, roulette: 0, vip: 0, hotel: 0, tower: 0 }
     };
 
     function loadGame() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (typeof parsed.chips === "number" && !Number.isNaN(parsed.chips)) {
-            state.chips = Math.max(0, parsed.chips);
-          }
-          if (parsed.assets && typeof parsed.assets === "object") {
-for (const item of ASSETS_DEF) {
-              state.assets[item.id] = Math.max(0, Number(parsed.assets[item.id]) || 0);
-            }
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.chips === "number" && !Number.isNaN(parsed.chips)) {
+          state.chips = Math.max(0, parsed.chips);
+        }
+        if (parsed.betMode === "all" || parsed.betMode === "custom") {
+          state.betMode = parsed.betMode;
+        }
+        if (typeof parsed.customBet === "number" && !Number.isNaN(parsed.customBet) && parsed.customBet >= 1) {
+          state.customBet = Math.floor(parsed.customBet);
+        }
+        if (["red", "black", "zero"].includes(parsed.rouletteChoice)) {
+          state.rouletteChoice = parsed.rouletteChoice;
+        }
+        if (typeof parsed.lastDailySpin === "number") {
+          state.lastDailySpin = parsed.lastDailySpin;
+        }
+        if (typeof parsed.lastDailyLabel === "string") {
+          state.lastDailyLabel = parsed.lastDailyLabel;
+        }
+        if (parsed.assets && typeof parsed.assets === "object") {
+          for (const item of ASSETS_DEF) {
+            state.assets[item.id] = Math.max(0, Number(parsed.assets[item.id]) || 0);
           }
         }
       } catch (e) {}
@@ -337,15 +638,37 @@ for (const item of ASSETS_DEF) {
     }
 
     function formatNum(num) {
+      if (!Number.isFinite(num)) return "∞";
       if (num < 1000) return String(Math.floor(num));
-      const units = ["", "K", "M", "B", "T", "Qa", "Qi"];
+      const units = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp"];
       let idx = 0;
       let val = num;
       while (val >= 1000 && idx < units.length - 1) {
         val /= 1000;
         idx++;
       }
-      return val.toFixed(val >= 100 ? 0 : 1).replace(/\.0$/, "") + units[idx];
+      return val.toFixed(val >= 100 ? 0 : val >= 10 ? 1 : 2).replace(/\.?0+$/, "") + units[idx];
+    }
+
+    function getCurrentRankIndex(chips) {
+      let idx = 0;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (chips >= RANKS[i].min) idx = i;
+      }
+      return idx;
+    }
+
+    function getCurrentRank(chips) {
+      return RANKS[getCurrentRankIndex(chips)];
+    }
+
+    function getPayoutMultiplier() {
+      const rank = getCurrentRank(state.chips);
+      let boost = 0;
+      for (const item of ASSETS_DEF) {
+        boost += (state.assets[item.id] || 0) * item.payoutBoost;
+      }
+      return Number((rank.bonusMult + boost).toFixed(2));
     }
 
     function getClickPower() {
@@ -366,15 +689,41 @@ for (const item of ASSETS_DEF) {
 
     function getAssetCost(item) {
       const count = state.assets[item.id] || 0;
-      return Math.floor(item.baseCost * Math.pow(1.45, count));
+      return Math.floor(item.baseCost * Math.pow(item.growth, count));
     }
 
-    function getCurrentRank(chips) {
-      let current = RANKS[0];
-      for (const r of RANKS) {
-        if (chips >= r.min) current = r;
+    function getActiveBet() {
+      if (state.betMode === "all") {
+        return Math.floor(state.chips);
       }
-      return current;
+      return Math.max(0, Math.floor(Number(state.customBet) || 0));
+    }
+
+    function setCustomBetAmount(amount) {
+      const clean = Math.max(1, Math.floor(Number(amount) || 1));
+      state.betMode = "custom";
+      state.customBet = clean;
+      saveGame();
+      renderBetControls();
+    }
+
+    function getDailyBaseReward() {
+      const rankIdx = getCurrentRankIndex(state.chips);
+      return Math.floor(50 * Math.pow(2.1, rankIdx));
+    }
+
+    function getRemainingDailyMs() {
+      if (!state.lastDailySpin) return 0;
+      const diff = (state.lastDailySpin + DAY_MS) - Date.now();
+      return Math.max(0, diff);
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.ceil(ms / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
     function renderTop() {
@@ -384,7 +733,75 @@ for (const item of ASSETS_DEF) {
       document.getElementById("assetCount").textContent = `${totalAssets} шт.`;
       document.getElementById("chipsBalance").textContent = formatNum(state.chips);
       document.getElementById("clickInfo").textContent =
-        `За клик: +${formatNum(getClickPower())} фиш. · Пассив: +${formatNum(getPassiveIncome())}/сек`;
+        `Клик: +${formatNum(getClickPower())} фиш. · Пассив: +${formatNum(getPassiveIncome())}/сек · Бонус выплат: x${getPayoutMultiplier()}`;
+    }
+
+    function renderRankProgress() {
+      const idx = getCurrentRankIndex(state.chips);
+      const current = RANKS[idx];
+      const next = RANKS[idx + 1];
+
+      const fill = document.getElementById("rankBarFill");
+      const left = document.getElementById("rankBarLeft");
+      const right = document.getElementById("rankBarRight");
+
+      if (!next) {
+        fill.style.width = "100%";
+        left.textContent = `Топ ранг: ${current.name}`;
+        right.textContent = `${formatNum(state.chips)} фиш.`;
+        return;
+      }
+
+      const span = next.min - current.min;
+      const progress = Math.max(0, Math.min(100, ((state.chips - current.min) / span) * 100));
+      fill.style.width = `${progress}%`;
+      left.textContent = `${current.name} → ${next.name}`;
+      right.textContent = `${formatNum(state.chips)} / ${formatNum(next.min)}`;
+    }
+
+    function renderBetControls() {
+      const input = document.getElementById("customBetInput");
+      if (document.activeElement !== input) {
+        input.value = state.betMode === "all" ? "" : String(state.customBet);
+      }
+
+      document.querySelectorAll("#betPresets .chip-btn").forEach((btn) => {
+        const val = btn.dataset.bet;
+        const isActive =
+          (val === "all" && state.betMode === "all") ||
+          (val !== "all" && state.betMode === "custom" && Number(val) === state.customBet);
+        btn.classList.toggle("active", isActive);
+      });
+
+      const bet = getActiveBet();
+      document.getElementById("currentBetLabel").textContent =
+        state.betMode === "all"
+          ? `Текущая ставка: ALL-IN (${formatNum(bet)} фиш.)`
+          : `Текущая ставка: ${formatNum(bet)} фиш. (введи любое число или выбери кнопку)`;
+    }
+
+    function renderDailyWheel() {
+      const base = getDailyBaseReward();
+      const sectorsWrap = document.getElementById("dailySectors");
+      sectorsWrap.innerHTML = DAILY_REWARDS.map((sec) => {
+        const amount = base * sec.mult;
+        const isHit = state.lastDailyLabel === sec.label;
+        return `<div class="sector ${isHit ? "hit" : ""}">${sec.label} · +${formatNum(amount)}</div>`;
+      }).join("");
+
+      const rem = getRemainingDailyMs();
+      const btn = document.getElementById("dailySpinBtn");
+      const timerMsg = document.getElementById("dailyTimerMsg");
+
+      if (rem > 0) {
+        btn.disabled = true;
+        btn.textContent = `Доступно через ${formatDuration(rem)}`;
+        timerMsg.textContent = `Следующий бесплатный прокрут барабана через ${formatDuration(rem)}`;
+      } else {
+        btn.disabled = false;
+        btn.textContent = `Крутить барабан (база ${formatNum(base)} фиш.)`;
+        timerMsg.textContent = "Барабан готов к прокруту!";
+      }
     }
 
     function renderAssets() {
@@ -393,14 +810,15 @@ for (const item of ASSETS_DEF) {
       for (const item of ASSETS_DEF) {
         const count = state.assets[item.id] || 0;
         const cost = getAssetCost(item);
+        const boostPct = Math.round(item.payoutBoost * 100);
         const row = document.createElement("div");
         row.className = "item-row";
         row.innerHTML = `
           <div class="item-meta">
             <strong>${item.title} (${count})</strong>
-            <small>+${item.clickAdd} за клик · +${item.passiveAdd}/сек · Цена: ${formatNum(cost)} фиш.</small>
+            <small>+${formatNum(item.clickAdd)} клик · +${formatNum(item.passiveAdd)}/сек · +${boostPct}% выплаты · Цена: ${formatNum(cost)}</small>
           </div>
-          <button class="small-btn" ${state.chips < cost ? "disabled style='opacity:0.45'" : ""}>Купить</button>
+          <button class="small-btn" ${state.chips < cost ? "disabled" : ""}>Купить</button>
         `;
         row.querySelector("button").addEventListener("click", () => {
           if (state.chips < cost) return;
@@ -414,22 +832,25 @@ for (const item of ASSETS_DEF) {
     }
 
     function renderRating() {
-      const current = getCurrentRank(state.chips);
-      const next = RANKS.find((r) => r.min > state.chips);
+      const idx = getCurrentRankIndex(state.chips);
+      const current = RANKS[idx];
+      const next = RANKS[idx + 1];
+
       document.getElementById("ratingProgress").textContent = next
-        ? `Текущий ранг: ${current.name}. До «${next.name}» нужно ${formatNum(next.min)} фишек.`
-        : `Максимальный ранг: ${current.name}! Лимита по фишкам нет.`;
+        ? `Ступень ${idx + 1} из ${RANKS.length} (${current.name}). До «${next.name}» нужно ${formatNum(next.min)} фишек.`
+        : `Покорена вершина лестницы: #${RANKS.length} ${current.name} (100M+ фишек)!`;
 
       const list = document.getElementById("ratingList");
       list.innerHTML = RANKS.map((r, i) => {
         const unlocked = state.chips >= r.min;
+        const isCurrent = i === idx;
         return `
           <div class="item-row">
             <div class="item-meta">
-              <strong>#${i + 1} ${r.name}</strong>
-              <small>Порог: ${formatNum(r.min)} фишек</small>
+              <strong>#${i + 1} ${r.name} ${isCurrent ? "· ТЕКУЩИЙ" : ""}</strong>
+              <small>Порог: ${formatNum(r.min)} фиш. · Множитель ранга: x${r.bonusMult.toFixed(2)}</small>
             </div>
-            <span style="font-size:12px; color:${unlocked ? "var(--green)" : "var(--muted)"}">
+            <span style="font-size:12px; font-weight:700; color:${unlocked ? "var(--green)" : "var(--muted)"}">
               ${unlocked ? "Открыт" : "Закрыт"}
             </span>
           </div>
@@ -439,25 +860,110 @@ for (const item of ASSETS_DEF) {
 
     function renderAll() {
       renderTop();
+      renderRankProgress();
+      renderBetControls();
+      renderDailyWheel();
       renderAssets();
       renderRating();
     }
-document.getElementById("clickBtn").addEventListener("click", () => {
+
+    document.getElementById("clickBtn").addEventListener("click", () => {
       state.chips += getClickPower();
       saveGame();
       renderTop();
+      renderRankProgress();
+      renderDailyWheel();
+      if (state.betMode === "all") {
+        renderBetControls();
+      }
+    });
+
+    document.getElementById("dailySpinBtn").addEventListener("click", () => {
+      if (getRemainingDailyMs() > 0) return;
+
+      const weights = [34, 26, 18, 12, 7, 3];
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      let roll = Math.random() * totalWeight;
+      let chosenIdx = 0;
+      for (let i = 0; i < weights.length; i++) {
+        roll -= weights[i];
+        if (roll <= 0) {
+          chosenIdx = i;
+          break;
+        }
+      }
+
+      const sector = DAILY_REWARDS[chosenIdx];
+      const reward = Math.floor(getDailyBaseReward() * sector.mult);
+      state.chips += reward;
+      state.lastDailySpin = Date.now();
+      state.lastDailyLabel = sector.label;
+      saveGame();
+
+      document.getElementById("dailyResultText").textContent =
+        `Выпало ${sector.label}! Начислено +${formatNum(reward)} фиш.`;
+      renderAll();
+    });
+
+    document.getElementById("customBetInput").addEventListener("input", (e) => {
+      const raw = e.target.value;
+      if (raw === "") {
+        state.betMode = "custom";
+        state.customBet = 0;
+        saveGame();
+        const bet = getActiveBet();
+        document.getElementById("currentBetLabel").textContent =
+          `Текущая ставка: ${formatNum(bet)} фиш. (введи любое число или выбери кнопку)`;
+        document.querySelectorAll("#betPresets .chip-btn").forEach((b) => b.classList.remove("active"));
+        return;
+      }
+      const parsed = Math.max(1, Math.floor(Number(raw) || 1));
+      state.betMode = "custom";
+      state.customBet = parsed;
+      saveGame();
+      document.querySelectorAll("#betPresets .chip-btn").forEach((btn) => {
+        const val = btn.dataset.bet;
+        const isActive = val !== "all" && Number(val) === state.customBet;
+        btn.classList.toggle("active", isActive);
+      });
+      document.getElementById("currentBetLabel").textContent =
+        `Текущая ставка: ${formatNum(state.customBet)} фиш. (введи любое число или выбери кнопку)`;
+    });
+
+    document.getElementById("halfBetBtn").addEventListener("click", () => {
+      const current = state.betMode === "all" ? Math.floor(state.chips) : state.customBet;
+      setCustomBetAmount(Math.floor(current / 2));
+    });
+
+    document.getElementById("doubleBetBtn").addEventListener("click", () => {
+      const current = state.betMode === "all" ? Math.floor(state.chips) : state.customBet;
+      setCustomBetAmount(Math.max(1, current * 2));
+    });
+
+    document.querySelectorAll("#betPresets .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.bet;
+        if (val === "all") {
+          state.betMode = "all";
+        } else {
+          state.betMode = "custom";
+          state.customBet = Number(val);
+        }
+        saveGame();
+        renderBetControls();
+      });
     });
 
     document.getElementById("spinBtn").addEventListener("click", () => {
-      const bet = 10;
+      const bet = getActiveBet();
       const msg = document.getElementById("slotMsg");
-      if (state.chips < bet) {
+      if (bet <= 0 || state.chips < bet) {
         msg.className = "msg lose";
-        msg.textContent = "Не хватает 10 фишек для ставки!";
+        msg.textContent = "Недостаточно фишек для выбранной ставки!";
         return;
       }
-      state.chips -= bet;
 
+      state.chips -= bet;
       const a = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
       const b = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
       const c = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
@@ -466,19 +972,75 @@ document.getElementById("clickBtn").addEventListener("click", () => {
       document.getElementById("r2").textContent = b;
       document.getElementById("r3").textContent = c;
 
+      const multBoost = getPayoutMultiplier();
+
       if (a === b && b === c) {
-        const win = a === "7️⃣  " ? 150 : 60;
+        const rawMult = a === "7️⃣" ? 12 : 5;
+        const win = Math.floor(bet * rawMult * multBoost);
         state.chips += win;
         msg.className = "msg win";
-        msg.textContent = `Джекпот! +${win} фишек`;
+        msg.textContent = `ТРИ В РЯД (${a})! Выплата +${formatNum(win)} фиш. (x${rawMult} × ${multBoost})`;
       } else if (a === b || b === c || a === c) {
-        const win = 15;
+        const win = Math.floor(bet * 1.5 * multBoost);
         state.chips += win;
         msg.className = "msg win";
-        msg.textContent = `Пара! Вернулось и выиграно +${win} фишек`;
+        msg.textContent = `Совпала пара! Выплата +${formatNum(win)} фиш.`;
       } else {
         msg.className = "msg lose";
-        msg.textContent = `Мимо (-${bet} фишек)`;
+        msg.textContent = `Мимо (-${formatNum(bet)} фиш.)`;
+      }
+
+      saveGame();
+      renderAll();
+    });
+
+    document.querySelectorAll("#rouletteChoices .r-bet-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.rouletteChoice = btn.dataset.choice;
+        document.querySelectorAll("#rouletteChoices .r-bet-btn").forEach((b) => {
+          b.classList.toggle("selected", b.dataset.choice === state.rouletteChoice);
+        });
+        const labelMap = { red: "Красное (x2)", black: "Чёрное (x2)", zero: "Зеро 0 (x14)" };
+        document.getElementById("rouletteHint").textContent = `Выбрано: ${labelMap[state.rouletteChoice]}`;
+        saveGame();
+      });
+    });
+
+    document.getElementById("rouletteSpinBtn").addEventListener("click", () => {
+      const bet = getActiveBet();
+      const msg = document.getElementById("rouletteMsg");
+      if (bet <= 0 || state.chips < bet) {
+        msg.className = "msg lose";
+        msg.textContent = "Недостаточно фишек для ставки на рулетке!";
+        return;
+      }
+
+      state.chips -= bet;
+      const num = Math.floor(Math.random() * 37);
+      let color = "zero";
+      let colorRu = "ЗЕЛЁНЫЙ";
+      if (num >= 1 && num <= 18) {
+        color = "red";
+        colorRu = "КРАСНОЕ";
+      } else if (num >= 19 && num <= 36) {
+        color = "black";
+        colorRu = "ЧЁРНОЕ";
+      }
+
+      const outcomeEl = document.getElementById("rouletteOutcome");
+      outcomeEl.textContent = `${num} · ${colorRu}`;
+      outcomeEl.style.color = color === "red" ? "#ff768a" : color === "black" ? "#e6edf7" : "#4ce895";
+
+      const multBoost = getPayoutMultiplier();
+      if (color === state.rouletteChoice) {
+        const baseMult = color === "zero" ? 14 : 2;
+        const win = Math.floor(bet * baseMult * multBoost);
+        state.chips += win;
+        msg.className = "msg win";
+        msg.textContent = `Попал! Выигрыш +${formatNum(win)} фиш. (x${baseMult} × ${multBoost})`;
+      } else {
+        msg.className = "msg lose";
+        msg.textContent = `Выпало ${num} (${colorRu}). Минус ${formatNum(bet)} фиш.`;
       }
 
       saveGame();
@@ -498,7 +1060,15 @@ document.getElementById("clickBtn").addEventListener("click", () => {
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
-      state = { chips: 20, assets: { table: 0, slot: 0, bar: 0, hall: 0 } };
+      state = {
+        chips: 50,
+        betMode: "custom",
+        customBet: 25,
+        rouletteChoice: "red",
+        lastDailySpin: 0,
+        lastDailyLabel: null,
+        assets: { table: 0, slot: 0, roulette: 0, vip: 0, hotel: 0, tower: 0 }
+      };
       saveGame();
       renderAll();
     });
@@ -509,10 +1079,20 @@ document.getElementById("clickBtn").addEventListener("click", () => {
         state.chips += income;
         saveGame();
         renderTop();
+        renderRankProgress();
+        if (state.betMode === "all") {
+          renderBetControls();
+        }
+      }
+      if (getRemainingDailyMs() > 0) {
+        renderDailyWheel();
       }
     }, 1000);
 
     loadGame();
+    document.querySelectorAll("#rouletteChoices .r-bet-btn").forEach((b) => {
+      b.classList.toggle("selected", b.dataset.choice === state.rouletteChoice);
+    });
     renderAll();
   </script>
 </body>
