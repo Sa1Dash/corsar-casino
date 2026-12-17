@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chips Casino Clicker</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --card: #181f2c;
+      --card-2: #20293a;
+      --border: #2e3b52;
+      --text: #f3f6fb;
+      --muted: #9aa7bd;
+      --accent: #f5b942;
+      --green: #2ecc71;
+      --red: #ff5c5c;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b2436, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 12px 76px;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .scene-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .scene-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffd166, #e59f24);
+      color: #161208;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #42df84, #22a85a);
+      color: #08180e;
+    }
+
+    .btn-dark {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .slots-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .reel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .msg {
+      min-height: 20px;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 8px;
+      color: var(--muted);
+    }
+
+    .msg.win { color: var(--green); }
+    .msg.lose { color: var(--red); }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .item-meta small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .small-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #161208;
+      white-space: nowrap;
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      background: #121722;
+      border-top: 1px solid var(--border);
+      display: grid;
+1
+21:13
+
+ViekhBardak
+grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px;
+      gap: 6px;
+    }
+
+    .nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav button.active {
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="stat-box">
+        <div class="stat-label">Статус</div>
+        <div class="stat-value" id="rankName">Новичок</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Имущество</div>
+        <div class="stat-value" id="assetCount">0 шт.</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Фишки</div>
+        <div class="stat-value" id="chipsBalance">0</div>
+      </div>
+    </div>
+
+    <!-- Вкладка 1: Казино + Кликер -->
+    <section id="tab-casino">
+      <div class="card">
+        <h2 class="scene-title">Зал фишек</h2>
+        <p class="scene-sub" id="clickInfo">За клик: +1 фишка · Пассив: +0/сек</p>
+        <button class="btn btn-gold" id="clickBtn">Нафармить фишки</button>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <h2 class="scene-title">Мини-слоты (ставка: 10 фишек)</h2>
+        <p class="scene-sub">Три одинаковых знака — крупный множитель, два — возврат/бонус.</p>
+        <div class="slots-row">
+          <div class="reel" id="r1">7</div>
+          <div class="reel" id="r2">7</div>
+          <div class="reel" id="r3">7</div>
+        </div>
+        <button class="btn btn-green" id="spinBtn">Крутить за 10 фишек</button>
+        <div class="msg" id="slotMsg"></div>
+      </div>
+    </section>
+
+    <!-- Вкладка 2: Имущество -->
+    <section id="tab-assets" class="hidden">
+      <div class="card">
+        <h2 class="scene-title">Имущество казино</h2>
+        <p class="scene-sub">Покупай объекты — они усиливают клик и приносят пассивные фишки.</p>
+        <div id="assetsList"></div>
+      </div>
+    </section>
+
+    <!-- Вкладка 3: Рейтинг -->
+    <section id="tab-rating" class="hidden">
+      <div class="card">
+        <h2 class="scene-title">Рейтинг по фишкам</h2>
+        <p class="scene-sub" id="ratingProgress"></p>
+        <div id="ratingList"></div>
+      </div>
+    </section>
+
+    <div style="margin-top: auto; padding-top: 8px;">
+      <button class="btn btn-dark" id="resetBtn" style="font-size: 12px; padding: 8px;">Сбросить прогресс</button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="active" data-tab="casino">Казино</button>
+    <button data-tab="assets">Имущество</button>
+    <button data-tab="rating">Рейтинг</button>
+  </nav>
+
+  <script>
+    const SAVE_KEY = "chips_casino_save_v1";
+
+    const RANKS = [
+      { name: "Новичок", min: 0 },
+      { name: "Игрок", min: 100 },
+      { name: "Завхоз", min: 500 },
+      { name: "Управляющий", min: 2500 },
+      { name: "Магнат", min: 15000 },
+      { name: "Легенда", min: 100000 }
+    ];
+
+    const ASSETS_DEF = [
+      { id: "table", title: "Карточный стол", baseCost: 25, clickAdd: 1, passiveAdd: 0 },
+      { id: "slot", title: "Игровой автомат", baseCost: 120, clickAdd: 2, passiveAdd: 2 },
+      { id: "bar", title: "VIP-бар", baseCost: 600, clickAdd: 5, passiveAdd: 12 },
+      { id: "hall", title: "Главный зал", baseCost: 3000, clickAdd: 15, passiveAdd: 60 }
+    ];
+
+    const SYMBOLS = ["🍒  ", "🍋  ", "💎  ", "7️⃣  "];
+
+    let state = {
+      chips: 20,
+      assets: { table: 0, slot: 0, bar: 0, hall: 0 }
+    };
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.chips === "number" && !Number.isNaN(parsed.chips)) {
+            state.chips = Math.max(0, parsed.chips);
+          }
+          if (parsed.assets && typeof parsed.assets === "object") {
+for (const item of ASSETS_DEF) {
+              state.assets[item.id] = Math.max(0, Number(parsed.assets[item.id]) || 0);
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveGame() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    function formatNum(num) {
+      if (num < 1000) return String(Math.floor(num));
+      const units = ["", "K", "M", "B", "T", "Qa", "Qi"];
+      let idx = 0;
+      let val = num;
+      while (val >= 1000 && idx < units.length - 1) {
+        val /= 1000;
+        idx++;
+      }
+      return val.toFixed(val >= 100 ? 0 : 1).replace(/\.0$/, "") + units[idx];
+    }
+
+    function getClickPower() {
+      let power = 1;
+      for (const item of ASSETS_DEF) {
+        power += (state.assets[item.id] || 0) * item.clickAdd;
+      }
+      return power;
+    }
+
+    function getPassiveIncome() {
+      let income = 0;
+      for (const item of ASSETS_DEF) {
+        income += (state.assets[item.id] || 0) * item.passiveAdd;
+      }
+      return income;
+    }
+
+    function getAssetCost(item) {
+      const count = state.assets[item.id] || 0;
+      return Math.floor(item.baseCost * Math.pow(1.45, count));
+    }
+
+    function getCurrentRank(chips) {
+      let current = RANKS[0];
+      for (const r of RANKS) {
+        if (chips >= r.min) current = r;
+      }
+      return current;
+    }
+
+    function renderTop() {
+      const rank = getCurrentRank(state.chips);
+      const totalAssets = Object.values(state.assets).reduce((a, b) => a + b, 0);
+      document.getElementById("rankName").textContent = rank.name;
+      document.getElementById("assetCount").textContent = `${totalAssets} шт.`;
+      document.getElementById("chipsBalance").textContent = formatNum(state.chips);
+      document.getElementById("clickInfo").textContent =
+        `За клик: +${formatNum(getClickPower())} фиш. · Пассив: +${formatNum(getPassiveIncome())}/сек`;
+    }
+
+    function renderAssets() {
+      const wrap = document.getElementById("assetsList");
+      wrap.innerHTML = "";
+      for (const item of ASSETS_DEF) {
+        const count = state.assets[item.id] || 0;
+        const cost = getAssetCost(item);
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div class="item-meta">
+            <strong>${item.title} (${count})</strong>
+            <small>+${item.clickAdd} за клик · +${item.passiveAdd}/сек · Цена: ${formatNum(cost)} фиш.</small>
+          </div>
+          <button class="small-btn" ${state.chips < cost ? "disabled style='opacity:0.45'" : ""}>Купить</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => {
+          if (state.chips < cost) return;
+          state.chips -= cost;
+          state.assets[item.id] = count + 1;
+          saveGame();
+          renderAll();
+        });
+        wrap.appendChild(row);
+      }
+    }
+
+    function renderRating() {
+      const current = getCurrentRank(state.chips);
+      const next = RANKS.find((r) => r.min > state.chips);
+      document.getElementById("ratingProgress").textContent = next
+        ? `Текущий ранг: ${current.name}. До «${next.name}» нужно ${formatNum(next.min)} фишек.`
+        : `Максимальный ранг: ${current.name}! Лимита по фишкам нет.`;
+
+      const list = document.getElementById("ratingList");
+      list.innerHTML = RANKS.map((r, i) => {
+        const unlocked = state.chips >= r.min;
+        return `
+          <div class="item-row">
+            <div class="item-meta">
+              <strong>#${i + 1} ${r.name}</strong>
+              <small>Порог: ${formatNum(r.min)} фишек</small>
+            </div>
+            <span style="font-size:12px; color:${unlocked ? "var(--green)" : "var(--muted)"}">
+              ${unlocked ? "Открыт" : "Закрыт"}
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderTop();
+      renderAssets();
+      renderRating();
+    }
+document.getElementById("clickBtn").addEventListener("click", () => {
+      state.chips += getClickPower();
+      saveGame();
+      renderTop();
+    });
+
+    document.getElementById("spinBtn").addEventListener("click", () => {
+      const bet = 10;
+      const msg = document.getElementById("slotMsg");
+      if (state.chips < bet) {
+        msg.className = "msg lose";
+        msg.textContent = "Не хватает 10 фишек для ставки!";
+        return;
+      }
+      state.chips -= bet;
+
+      const a = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+      const b = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+      const c = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+
+      document.getElementById("r1").textContent = a;
+      document.getElementById("r2").textContent = b;
+      document.getElementById("r3").textContent = c;
+
+      if (a === b && b === c) {
+        const win = a === "7️⃣  " ? 150 : 60;
+        state.chips += win;
+        msg.className = "msg win";
+        msg.textContent = `Джекпот! +${win} фишек`;
+      } else if (a === b || b === c || a === c) {
+        const win = 15;
+        state.chips += win;
+        msg.className = "msg win";
+        msg.textContent = `Пара! Вернулось и выиграно +${win} фишек`;
+      } else {
+        msg.className = "msg lose";
+        msg.textContent = `Мимо (-${bet} фишек)`;
+      }
+
+      saveGame();
+      renderAll();
+    });
+
+    document.querySelectorAll(".nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".nav button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-casino").classList.toggle("hidden", tab !== "casino");
+        document.getElementById("tab-assets").classList.toggle("hidden", tab !== "assets");
+        document.getElementById("tab-rating").classList.toggle("hidden", tab !== "rating");
+        renderAll();
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = { chips: 20, assets: { table: 0, slot: 0, bar: 0, hall: 0 } };
+      saveGame();
+      renderAll();
+    });
+
+    setInterval(() => {
+      const income = getPassiveIncome();
+      if (income > 0) {
+        state.chips += income;
+        saveGame();
+        renderTop();
+      }
+    }, 1000);
+
+    loadGame();
+    renderAll();
+  </script>
+</body>
+</html>
