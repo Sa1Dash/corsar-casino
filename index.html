@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chips Casino Simulator</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #0c1017;
@@ -434,9 +435,7 @@
       </div>
     </div>
 
-    <!-- Вкладка 1: Казино -->
     <section id="tab-casino">
-      <!-- Кликер + прогресс до следующего ранга -->
       <div class="card">
         <h2 class="scene-title">Зал фишек</h2>
         <p class="scene-sub" id="clickInfo">За клик: +1 фиш. · Пассив: +0/сек</p>
@@ -452,7 +451,6 @@
         <button class="btn btn-gold" id="clickBtn" style="margin-top: 12px;">Нафармить фишки</button>
       </div>
 
-      <!-- Ежедневный барабан -->
       <div class="card">
         <h2 class="scene-title">Ежедневный барабан</h2>
         <p class="scene-sub">Раз в 24 часа крути барабан удачи — бонус в фишках растёт вместе с твоим статусом.</p>
@@ -464,7 +462,6 @@
         <div class="msg" id="dailyTimerMsg"></div>
       </div>
 
-      <!-- Свободный выбор ставки + пресеты -->
       <div class="card">
         <h2 class="scene-title">Выбор ставки</h2>
         <p class="scene-sub" id="currentBetLabel">Текущая ставка: 25 фиш.</p>
@@ -493,7 +490,6 @@
         </div>
       </div>
 
-      <!-- Мини-слоты -->
       <div class="card">
         <h2 class="scene-title">Мини-слоты</h2>
         <p class="scene-sub">Три одинаковых символа — крупный куш (x5 или x12 за 7️⃣), пара — x1.5 возврата.</p>
@@ -506,7 +502,6 @@
         <div class="msg" id="slotMsg"></div>
       </div>
 
-      <!-- Рулетка -->
       <div class="card">
         <h2 class="scene-title">Рулетка</h2>
         <p class="scene-sub">Выбери исход и крути барабан (0 — зелёный, 1–18 — красные, 19–36 — чёрные).</p>
@@ -524,7 +519,6 @@
       </div>
     </section>
 
-    <!-- Вкладка 2: Имущество -->
     <section id="tab-assets" class="hidden">
       <div class="card">
         <h2 class="scene-title">Имущество казино</h2>
@@ -533,7 +527,6 @@
       </div>
     </section>
 
-    <!-- Вкладка 3: Рейтинг -->
     <section id="tab-rating" class="hidden">
       <div class="card">
         <h2 class="scene-title">Карьерная лестница (10 ступеней)</h2>
@@ -557,7 +550,9 @@
     const SAVE_KEY = "chips_casino_save_v3";
     const DAY_MS = 24 * 60 * 60 * 1000;
 
-    // 10 ступеней рейтинга до 100,000,000 фишек
+    const SUPABASE_URL = "https://qnuxgzmotxckizyjjxiva.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Z0Oo5CR1_2LLNLCaBa1Jyg_baFogIoJ";
+
     const RANKS = [
       { name: "Новичок", min: 0, bonusMult: 1.0 },
       { name: "Завхоз зала", min: 250, bonusMult: 1.05 },
@@ -571,7 +566,6 @@
       { name: "Король фишек", min: 100000000, bonusMult: 2.5 }
     ];
 
-    // Экономика с плавным ростом и бустом выплат от имущества
     const ASSETS_DEF = [
       { id: "table", title: "Покерный стол", baseCost: 120, growth: 1.65, clickAdd: 1, passiveAdd: 1, payoutBoost: 0.01 },
       { id: "slot", title: "Ряд автоматов", baseCost: 900, growth: 1.72, clickAdd: 3, passiveAdd: 8, payoutBoost: 0.02 },
@@ -594,13 +588,79 @@
 
     let state = {
       chips: 50,
-      betMode: "custom", // "custom" | "all"
+      betMode: "custom",
       customBet: 25,
       rouletteChoice: "red",
       lastDailySpin: 0,
       lastDailyLabel: null,
       assets: { table: 0, slot: 0, roulette: 0, vip: 0, hotel: 0, tower: 0 }
     };
+
+    function getTgUser() {
+      const tg = window.Telegram?.WebApp;
+      tg?.ready?.();
+      const u = tg?.initDataUnsafe?.user;
+      if (!u?.id) return null;
+      return {
+        tg_id: Number(u.id),
+        username: u.username ? `@${u.username}` : (u.first_name || null)
+      };
+    }
+
+    function hasSupabaseConfig() {
+      return Boolean(
+        SUPABASE_URL &&
+        SUPABASE_PUBLISHABLE_KEY &&
+        !SUPABASE_PUBLISHABLE_KEY.includes("ВСТАВЬ_")
+      );
+    }
+
+    async function syncBalanceFromCloud() {
+      if (!hasSupabaseConfig()) return;
+      const tgUser = getTgUser();
+      if (!tgUser) return;
+
+      try {
+        const url = `${SUPABASE_URL}/rest/v1/players?tg_id=eq.${tgUser.tg_id}&select=balance,username`;
+        const res = await fetch(url, {
+          headers: {
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+          }
+        });
+        if (!res.ok) return;
+
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && typeof rows[0].balance === "number") {
+          state.chips = Math.max(0, Math.floor(rows[0].balance));
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+          renderAll();
+        }
+      } catch (e) {}
+    }
+
+    async function saveBalanceToCloud() {
+      if (!hasSupabaseConfig()) return;
+      const tgUser = getTgUser();
+      if (!tgUser) return;
+
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/players?on_conflict=tg_id`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify({
+            tg_id: tgUser.tg_id,
+            username: tgUser.username,
+            balance: Math.max(0, Math.floor(state.chips))
+          })
+        });
+      } catch (e) {}
+    }
 
     function loadGame() {
       try {
@@ -633,8 +693,11 @@
       } catch (e) {}
     }
 
-    function saveGame() {
+    function saveGame(syncCloud = true) {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      if (syncCloud) {
+        saveBalanceToCloud();
+      }
     }
 
     function formatNum(num) {
@@ -703,7 +766,7 @@
       const clean = Math.max(1, Math.floor(Number(amount) || 1));
       state.betMode = "custom";
       state.customBet = clean;
-      saveGame();
+      saveGame(false);
       renderBetControls();
     }
 
@@ -824,7 +887,7 @@
           if (state.chips < cost) return;
           state.chips -= cost;
           state.assets[item.id] = count + 1;
-          saveGame();
+          saveGame(true);
           renderAll();
         });
         wrap.appendChild(row);
@@ -869,7 +932,7 @@
 
     document.getElementById("clickBtn").addEventListener("click", () => {
       state.chips += getClickPower();
-      saveGame();
+      saveGame(true);
       renderTop();
       renderRankProgress();
       renderDailyWheel();
@@ -898,7 +961,7 @@
       state.chips += reward;
       state.lastDailySpin = Date.now();
       state.lastDailyLabel = sector.label;
-      saveGame();
+      saveGame(true);
 
       document.getElementById("dailyResultText").textContent =
         `Выпало ${sector.label}! Начислено +${formatNum(reward)} фиш.`;
@@ -910,7 +973,7 @@
       if (raw === "") {
         state.betMode = "custom";
         state.customBet = 0;
-        saveGame();
+        saveGame(false);
         const bet = getActiveBet();
         document.getElementById("currentBetLabel").textContent =
           `Текущая ставка: ${formatNum(bet)} фиш. (введи любое число или выбери кнопку)`;
@@ -920,7 +983,7 @@
       const parsed = Math.max(1, Math.floor(Number(raw) || 1));
       state.betMode = "custom";
       state.customBet = parsed;
-      saveGame();
+      saveGame(false);
       document.querySelectorAll("#betPresets .chip-btn").forEach((btn) => {
         const val = btn.dataset.bet;
         const isActive = val !== "all" && Number(val) === state.customBet;
@@ -949,7 +1012,7 @@
           state.betMode = "custom";
           state.customBet = Number(val);
         }
-        saveGame();
+        saveGame(false);
         renderBetControls();
       });
     });
@@ -990,7 +1053,7 @@
         msg.textContent = `Мимо (-${formatNum(bet)} фиш.)`;
       }
 
-      saveGame();
+      saveGame(true);
       renderAll();
     });
 
@@ -1002,7 +1065,7 @@
         });
         const labelMap = { red: "Красное (x2)", black: "Чёрное (x2)", zero: "Зеро 0 (x14)" };
         document.getElementById("rouletteHint").textContent = `Выбрано: ${labelMap[state.rouletteChoice]}`;
-        saveGame();
+        saveGame(false);
       });
     });
 
@@ -1043,7 +1106,7 @@
         msg.textContent = `Выпало ${num} (${colorRu}). Минус ${formatNum(bet)} фиш.`;
       }
 
-      saveGame();
+      saveGame(true);
       renderAll();
     });
 
@@ -1069,15 +1132,17 @@
         lastDailyLabel: null,
         assets: { table: 0, slot: 0, roulette: 0, vip: 0, hotel: 0, tower: 0 }
       };
-      saveGame();
+      saveGame(true);
       renderAll();
     });
 
+    let passiveTicks = 0;
     setInterval(() => {
       const income = getPassiveIncome();
       if (income > 0) {
         state.chips += income;
-        saveGame();
+        passiveTicks += 1;
+        saveGame(passiveTicks % 30 === 0);
         renderTop();
         renderRankProgress();
         if (state.betMode === "all") {
@@ -1094,6 +1159,7 @@
       b.classList.toggle("selected", b.dataset.choice === state.rouletteChoice);
     });
     renderAll();
+    syncBalanceFromCloud();
   </script>
 </body>
 </html>
