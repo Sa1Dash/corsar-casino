@@ -224,9 +224,9 @@
   </div>
 
   <script>
-const SUPABASE_URL = "https://qnuxgzmotxckizyjxjva.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_ZOOo5CR1_2LLNLCaBa1Jyg_baFogloJ";
-const DONATE_INVOICE_ENDPOINT = "https://qnuxgzmotxckizyjxjva.supabase.co/functions/v1/create-stars-invoice";
+    const SUPABASE_URL = "https://qnuxgzmotxckizyjxjva.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_ZOOo5CR1_2LLNLCaBa1Jyg_baFogloJ";
+    const DONATE_INVOICE_ENDPOINT = "https://qnuxgzmotxckizyjxjva.supabase.co/functions/v1/create-stars-invoice";
 
     const ASSETS = [
       { id: "cutlass", income: 1 },
@@ -539,9 +539,10 @@ const DONATE_INVOICE_ENDPOINT = "https://qnuxgzmotxckizyjxjva.supabase.co/functi
                 chips,
               }),
             });
-            const invoiceLink = data.invoice_url || data.invoice_link;
-if (!resp.ok || !invoiceLink) throw new Error(data.error || "Не удалось создать счёт");
-tg.openInvoice(invoiceLink, (result) => {
+            const data = await resp.json();
+            if (!resp.ok || !data.invoice_url) throw new Error(data.error || "Нет invoice_url");
+
+            tg.openInvoice(data.invoice_url, (result) => {
               if (result === "paid") {
                 status.textContent = "Оплата прошла — обновляем баланс из облака...";
                 fetchCloudBalance().then(() => { renderUI(); bumpBalance(); });
