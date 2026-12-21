@@ -144,10 +144,21 @@
 
   <script>
     const SUPABASE_URL = "https://qnuxgzmotxckizyjxjva.supabase.co";
-    const SUPABASE_ANON_KEY = "ТВОЙ_SUPABASE_ANON_KEY";
+    const SUPABASE_ANON_KEY = ""; // Вставь чистый anon / publishable ключ из Supabase (только латиница/ASCII)
     const DAY_MS = 24 * 60 * 60 * 1000;
     const MULTIPLIERS = [1, 2, 3, 5, 8, 15];
     const SYMBOLS = ["🍒", "🍋", "🔔", "⭐", "💎"];
+
+    function getCleanAnonKey() {
+      const key = String(SUPABASE_ANON_KEY || "").trim();
+      if (!key) {
+        throw new Error("Не задан SUPABASE_ANON_KEY");
+      }
+      if (!/^[\x21-\x7E]+$/.test(key)) {
+        throw new Error("SUPABASE_ANON_KEY содержит недопустимые символы (не ASCII)");
+      }
+      return key;
+    }
 
     function getTgUser() {
       const tg = window.Telegram?.WebApp;
@@ -242,29 +253,31 @@
     }
 
     async function fetchCloudBalance() {
-      const url = `${SUPABASE_URL}/rest/v1/players?tg_id=eq.${tgUser.tg_id}&select=balance,username`;
+      const apiKey = getCleanAnonKey();
+      const url = `${SUPABASE_URL}/rest/v1/players?tg_id=eq.${tgUser.tg_id}&select=balance,username,updated_at`;
       const res = await fetch(url, {
         headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          apikey: apiKey,
+          Authorization: `Bearer ${apiKey}`,
         },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const rows = await res.json();
       if (Array.isArray(rows) && rows.length > 0) {
         const cloudBal = Math.max(0, Math.floor(Number(rows[0].balance) || 0));
-        state.balance = Math.max(state.balance, cloudBal);
+        state.balance = cloudBal;
         saveLocalState();
       }
     }
 
     async function saveBalanceToCloud() {
+      const apiKey = getCleanAnonKey();
       const safeBalance = Math.max(0, Math.floor(Number(state.balance) || 0));
       const res = await fetch(`${SUPABASE_URL}/rest/v1/players?on_conflict=tg_id`, {
         method: "POST",
         headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          apikey: apiKey,
+          Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
           Prefer: "resolution=merge-duplicates,return=minimal",
         },
@@ -272,6 +285,7 @@
           tg_id: tgUser.tg_id,
           username: tgUser.username,
           balance: safeBalance,
+          updated_at: new Date().toISOString(),
         }]),
       });
       if (!res.ok) {
@@ -350,7 +364,6 @@
       renderUI();
       try {
         await fetchCloudBalance();
-        await saveBalanceToCloud();
         renderUI();
         setSyncStatus(`Синхронизировано (${state.balance})`);
       } catch (err) {
