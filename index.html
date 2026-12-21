@@ -3,21 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Corsar Casino</title>
+  <title>Corsar Casino — Зал</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #070b14;
       --bg-2: #0e1629;
-      --card: rgba(17, 25, 46, 0.8);
-      --card-2: rgba(25, 37, 66, 0.88);
+      --card: rgba(17, 25, 46, 0.82);
+      --card-2: rgba(25, 37, 66, 0.9);
       --text: #f3f7ff;
       --muted: #93a6c9;
       --gold: #ffbe3b;
       --gold-2: #ff8a1e;
       --cyan: #18f0ff;
       --magenta: #ff3ea5;
-      --violet: #7c5cff;
       --ok: #29e39c;
       --err: #ff4d6d;
       --border: rgba(24, 240, 255, 0.16);
@@ -29,7 +28,7 @@
 
     body {
       margin: 0;
-      padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
+      padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background:
@@ -61,7 +60,14 @@
     .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.03em; }
     .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    .sync-dot-only {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 0 12px var(--gold); flex-shrink: 0;
+    }
+    .sync-dot-only.ok { background: var(--ok); box-shadow: 0 0 12px var(--ok); }
+    .sync-dot-only.err { background: var(--err); box-shadow: 0 0 14px var(--err); }
 
     .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
@@ -78,152 +84,47 @@
       box-shadow: 0 0 18px rgba(255, 190, 59, 0.35);
     }
 
-    .sync-dot-only {
-      width: 12px; height: 12px; border-radius: 50%;
-      background: var(--gold); box-shadow: 0 0 12px var(--gold); flex-shrink: 0;
-    }
-    .sync-dot-only.ok { background: var(--ok); box-shadow: 0 0 12px var(--ok); }
-    .sync-dot-only.err { background: var(--err); box-shadow: 0 0 14px var(--err); }
-
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
     .stat-card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 15px; padding: 12px 13px; box-shadow: var(--shadow); backdrop-filter: blur(12px);
+      border-radius: 15px; padding: 12px 13px; box-shadow: var(--shadow);
     }
-    .stat-card.gold { border-color: var(--border-gold); background: linear-gradient(160deg, rgba(255, 190, 59, 0.14), var(--card)); }
+    .stat-card.gold {
+      border-color: var(--border-gold);
+      background: linear-gradient(160deg, rgba(255, 190, 59, 0.14), var(--card));
+    }
     .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .val { font-size: 18px; font-weight: 800; margin-top: 4px; transition: transform 0.18s ease, color 0.18s ease; }
-    .val.bump { transform: scale(1.08); color: var(--gold); text-shadow: 0 0 14px rgba(255, 190, 59, 0.55); }
+    .val { font-size: 19px; font-weight: 800; margin-top: 4px; transition: transform 0.18s ease; }
+    .val.bump { transform: scale(1.08); color: var(--gold); }
 
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px; box-shadow: var(--shadow); backdrop-filter: blur(14px);
+      border-radius: 18px; padding: 15px; box-shadow: var(--shadow);
     }
+    .card h2 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
 
-    h2 { margin: 0 0 6px; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    h2::before {
-      content: ""; width: 4px; height: 16px; border-radius: 999px;
-      background: linear-gradient(180deg, var(--cyan), var(--magenta)); box-shadow: 0 0 10px var(--cyan);
-    }
-
-    p { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.4; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
 
     button {
-      border: 0; border-radius: 12px; padding: 11px 16px;
+      border: 0; border-radius: 12px; padding: 10px 14px;
       font-weight: 800; font-size: 13px; cursor: pointer;
       color: #120d04; background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      box-shadow: 0 6px 20px rgba(255, 154, 31, 0.28);
-      transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.15s ease;
+      box-shadow: 0 6px 18px rgba(255, 152, 32, 0.25);
     }
-    button:hover:not(:disabled) { filter: brightness(1.06); }
-    button:active:not(:disabled) { transform: scale(0.96); }
-    button.neon { background: linear-gradient(135deg, var(--violet), var(--magenta)); color: #fff; }
-    button:disabled { opacity: 0.52; cursor: not-allowed; box-shadow: none; }
-
-    /* Ежедневный барабан */
-    .sectors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
-    .sector {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 8px; text-align: center; font-size: 13px; font-weight: 700; cursor: pointer;
-      transition: border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+    button.neon {
+      color: #06131a;
+      background: linear-gradient(135deg, var(--cyan), #62f5ff);
+      box-shadow: 0 6px 18px rgba(24, 240, 255, 0.25);
     }
-    .sector.active {
-      border-color: var(--gold); color: var(--gold);
-      background: linear-gradient(160deg, rgba(255, 190, 59, 0.22), rgba(255, 62, 165, 0.12));
-      box-shadow: 0 0 16px rgba(255, 190, 59, 0.28);
+    button.ghost {
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      box-shadow: none;
     }
-    .sector.wheel-ping {
-      border-color: var(--cyan); color: #fff;
-      background: linear-gradient(160deg, rgba(24, 240, 255, 0.3), rgba(124, 92, 255, 0.28));
-      box-shadow: 0 0 20px rgba(24, 240, 255, 0.55); transform: scale(1.04);
-    }
-
-    /* Выбор ставки */
-    .bet-panel {
-      display: grid; gap: 10px; padding: 12px; border-radius: 14px;
-      background: linear-gradient(145deg, rgba(24, 240, 255, 0.07), rgba(255, 62, 165, 0.06));
-      border: 1px solid rgba(24, 240, 255, 0.24);
-    }
-    .bet-input-wrap { position: relative; display: flex; align-items: center; }
-    .bet-tag {
-      position: absolute; left: 12px; font-size: 11px; font-weight: 800;
-      text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); pointer-events: none;
-    }
-    input[type="number"] {
-      width: 100%; padding: 11px 14px 11px 86px; border-radius: 12px;
-      border: 1px solid rgba(255, 190, 59, 0.32); background: rgba(7, 11, 20, 0.85);
-      color: var(--gold); font-size: 16px; font-weight: 800; outline: none;
-    }
-    input[type="number"]:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(24, 240, 255, 0.24); }
-    .chip-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
-    .chip-btn {
-      padding: 9px 6px; border-radius: 11px; background: var(--card-2); color: var(--text);
-      border: 1px solid var(--border); box-shadow: none; font-size: 12px; font-weight: 800;
-    }
-    .chip-btn.selected {
-      color: #130e04; border-color: var(--gold);
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      box-shadow: 0 0 16px rgba(255, 190, 59, 0.42);
-    }
-    .chip-btn.allin {
-      background: linear-gradient(135deg, rgba(255, 62, 165, 0.26), rgba(124, 92, 255, 0.34));
-      border-color: rgba(255, 62, 165, 0.55); color: #fff;
-    }
-    .chip-btn.allin.selected { background: linear-gradient(135deg, var(--magenta), var(--violet)); }
-
-    /* Рулетка */
-    .roulette-strip {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 12px;
-    }
-    .r-cell {
-      padding: 12px 4px; border-radius: 11px; text-align: center;
-      font-size: 12px; font-weight: 800; border: 1px solid rgba(255, 255, 255, 0.14);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .r-cell.red { background: linear-gradient(180deg, #7c1836, #42091b); color: #ffd4e0; }
-    .r-cell.black { background: linear-gradient(180deg, #1b2236, #0a0d16); color: #e2e8f8; }
-    .r-cell.green { background: linear-gradient(180deg, #0d6e4c, #063826); color: #b8ffe5; }
-    .r-cell.hit {
-      transform: scale(1.09); border-color: var(--gold);
-      box-shadow: 0 0 18px rgba(255, 190, 59, 0.65); z-index: 2;
-    }
-    .roulette-bets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .bet-red { background: linear-gradient(135deg, #c92a54, #7a122e); color: #fff; box-shadow: 0 6px 18px rgba(201, 42, 84, 0.35); }
-    .bet-black { background: linear-gradient(135deg, #252e47, #101524); color: #eef2ff; border: 1px solid rgba(24, 240, 255, 0.3); box-shadow: none; }
-    .bet-green { background: linear-gradient(135deg, #14b87a, #086e48); color: #fff; box-shadow: 0 6px 18px rgba(20, 184, 122, 0.35); }
-
-    /* Орёл / решка с 3D-монеткой */
-    .coin-stage {
-      display: flex; align-items: center; justify-content: center;
-      padding: 16px 0 14px; perspective: 900px;
-    }
-    .coin {
-      position: relative; width: 104px; height: 104px;
-      transform-style: preserve-3d; transition: transform 1.15s cubic-bezier(0.2, 0.85, 0.25, 1);
-    }
-    .coin.flipping { animation: coin-spin 0.42s linear infinite; }
-    .coin-face {
-      position: absolute; inset: 0; border-radius: 50%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      backface-visibility: hidden; font-weight: 900;
-      border: 3px solid var(--gold); box-shadow: 0 0 26px rgba(255, 190, 59, 0.45), inset 0 0 16px rgba(0, 0, 0, 0.45);
-    }
-    .coin-heads { background: radial-gradient(circle at 30% 25%, #ffe58f, #d98a14); color: #1a1103; }
-    .coin-tails {
-      background: radial-gradient(circle at 30% 25%, #7df9ff, #2758a8);
-      color: #061326; border-color: var(--cyan);
-      box-shadow: 0 0 26px rgba(24, 240, 255, 0.45), inset 0 0 16px rgba(0, 0, 0, 0.35);
-      transform: rotateY(180deg);
-    }
-    .coin-emblem { font-size: 32px; line-height: 1; }
-    .coin-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 4px; }
-    @keyframes coin-spin {
-      0% { transform: rotateY(0deg) translateY(0); }
-      50% { transform: rotateY(180deg) translateY(-16px); }
-      100% { transform: rotateY(360deg) translateY(0); }
-    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* Мини-слоты */
     .reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 14px; text-align: center; font-size: 34px; }
@@ -238,6 +139,14 @@
     .result-text { font-size: 13px; font-weight: 700; color: var(--cyan); }
     .result-text.win { color: var(--ok); text-shadow: 0 0 12px rgba(41, 227, 156, 0.4); }
     .result-text.lose { color: var(--err); }
+
+    .wheel-box { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .wheel-badge {
+      width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center;
+      font-size: 24px; background: var(--card-2); border: 1px solid var(--border-gold);
+      transition: transform 0.35s ease;
+    }
+    .wheel-badge.spinning { transform: rotate(360deg); }
   </style>
 </head>
 <body>
@@ -261,67 +170,30 @@
     </nav>
 
     <div class="stats">
-      <div class="stat-card"><div class="label">Статус</div><div class="val" id="rankName">Завхоз зала</div></div>
-      <div class="stat-card"><div class="label">Имущество</div><div class="val" id="itemsCount">0 шт.</div></div>
-      <div class="stat-card gold"><div class="label">Фишки</div><div class="val" id="balanceVal">0</div></div>
-    </div>
-
-    <div class="card">
-      <h2>Зал фишек</h2>
-      <p id="rankInfo">Клик: +1 фиш · Пассив: +0/сек · Бонус выплат: x1.05</p>
-      <div class="row"><button id="farmBtn" type="button">Нафармить фишки</button></div>
-    </div>
-
-    <div class="card">
-      <h2>Ежедневный барабан</h2>
-      <p>Раз в 24 часа крути барабан удачи — бонус в фишках растёт вместе со статусом.</p>
-      <div class="sectors" id="sectors"></div>
-      <button class="neon" id="spinDailyBtn" type="button">Крутить барабан</button>
-      <p id="dailyTimer" style="margin-top:10px; margin-bottom:0;">Готов к запуску</p>
-    </div>
-
-    <div class="card">
-      <h2>Выбор ставки</h2>
-      <div class="bet-panel">
-        <div class="bet-input-wrap">
-          <span class="bet-tag">Ставка</span>
-          <input id="betInput" type="number" min="1" value="25" />
-        </div>
-        <div class="chip-grid">
-          <button class="chip-btn selected" type="button" data-bet="25">25</button>
-          <button class="chip-btn" type="button" data-bet="100">100</button>
-          <button class="chip-btn" type="button" data-bet="500">500</button>
-          <button class="chip-btn" type="button" data-bet="2500">2.5K</button>
-          <button class="chip-btn allin" type="button" id="allInBtn">ALL-IN</button>
-        </div>
+      <div class="stat-card">
+        <div class="label">Статус</div>
+        <div class="val" id="rankVal">Юнга</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Пассив</div>
+        <div class="val" id="passiveVal">+0/сек</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="label">Фишки</div>
+        <div class="val" id="balanceVal">0</div>
       </div>
     </div>
 
     <div class="card">
-      <h2>Рулетка</h2>
-      <p>Красное / Чёрное — x2, Зелёное (0) — x14. Ставка берётся из блока выше.</p>
-      <div class="roulette-strip" id="rouletteStrip"></div>
-      <div class="roulette-bets">
-        <button class="bet-red" type="button" data-rbet="red">Красное x2</button>
-        <button class="bet-black" type="button" data-rbet="black">Чёрное x2</button>
-        <button class="bet-green" type="button" data-rbet="green">Зелёное x14</button>
-      </div>
-      <span id="rouletteResult" class="result-text"></span>
-    </div>
-
-    <div class="card">
-      <h2>Орёл / Решка</h2>
-      <p>Выбери сторону монетки — победа возвращает x1.95 от ставки.</p>
-      <div class="coin-stage">
-        <div class="coin" id="coinEl">
-          <div class="coin-face coin-heads"><div class="coin-emblem">☠️</div><div class="coin-label">Орёл</div></div>
-          <div class="coin-face coin-tails"><div class="coin-emblem">⚓</div><div class="coin-label">Решка</div></div>
-        </div>
+      <h2>Фарм и барабан удачи</h2>
+      <p>Собирай фишки в зале или крути ежедневный барабан (раз в 24 часа).</p>
+      <div class="wheel-box">
+        <div class="wheel-badge" id="wheelBadge">🎡</div>
+        <div class="result-text" id="dailyStatus">Готово к запуску</div>
       </div>
       <div class="row">
-        <button type="button" id="flipHeadsBtn">Орёл</button>
-        <button class="neon" type="button" id="flipTailsBtn">Решка</button>
-        <span id="coinResult" class="result-text"></span>
+        <button id="farmBtn" type="button">Нафармить +1</button>
+        <button id="dailyBtn" class="neon" type="button">Ежедневный барабан</button>
       </div>
     </div>
 
@@ -334,35 +206,41 @@
         <div class="reel" id="r3">💎</div>
       </div>
       <div class="row">
-        <button id="spinSlotsBtn" type="button">Крутить слоты</button>
+        <button id="spinSlotsBtn" type="button">Крутить слоты (50)</button>
         <span id="slotResult" class="result-text"></span>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>Чёрный рынок (Stars)</h2>
+      <p>Пополнение счёта через Telegram Stars. Начисление приходит после подтверждения оплаты ботом.</p>
+      <div class="row">
+        <button type="button" data-pack="4500" data-stars="50">50 ⭐ · 4 500</button>
+        <button class="neon" type="button" data-pack="15000" data-stars="150">150 ⭐ · 15 000</button>
+        <button type="button" data-pack="150000" data-stars="500">500 ⭐ · 150 000</button>
+      </div>
+      <p id="donateStatus" style="margin-top:10px; margin-bottom:0;"></p>
     </div>
   </div>
 
   <script>
     const SUPABASE_URL = "https://qnuxgzmotxckizyjxjva.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_ZOOo5CR1_2LLNLCaBa1Jyg_baFogloJ";
-    const DAY_MS = 24 * 60 * 60 * 1000;
-    const MULTIPLIERS = [1, 2, 3, 5, 8, 15];
-    const SYMBOLS = ["🍒", "🍋", "🔔", "⭐", "💎"];
+    const DONATE_INVOICE_ENDPOINT = ""; // URL бэкенда/Edge Function с { invoice_url }
+
     const ASSETS = [
       { id: "cutlass", income: 1 },
       { id: "rum_bar", income: 4 },
       { id: "galleon", income: 12 },
       { id: "cove", income: 35 },
     ];
-    const ROULETTE_WHEEL = [
-      { n: 0, c: "green" }, { n: 1, c: "red" }, { n: 2, c: "black" },
-      { n: 3, c: "red" }, { n: 4, c: "black" }, { n: 5, c: "red" }, { n: 6, c: "black" },
-    ];
 
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const UI_SALT = "corsar_neon_v1";
+    let lastFarmAt = 0;
 
     function getCleanAnonKey() {
       const key = String(SUPABASE_ANON_KEY || "").trim();
-      if (!key) throw new Error("Не задан SUPABASE_ANON_KEY");
-      if (!/^[\x21-\x7E]+$/.test(key)) throw new Error("Некорректный ключ");
+      if (!key || !/^[\x21-\x7E]+$/.test(key)) throw new Error("Некорректный ключ");
       return key;
     }
 
@@ -385,37 +263,77 @@
 
     let state = { balance: 0, items: 0, owned: {}, lastDailyAt: 0, lastPassiveAt: 0, selectedSector: 0 };
     let syncTimer = null;
-    let isSpinningDaily = false;
     let isSpinningSlots = false;
-    let isSpinningRoulette = false;
-    let isFlippingCoin = false;
-    let coinAngle = 0;
+    let isSpinningDaily = false;
 
     document.getElementById("playerHandle").textContent = tgUser.username;
     const initialsSrc = (tgUser.username.replace(/^@/, "") || tgUser.first_name || "CC");
     document.getElementById("avatarInitials").textContent = initialsSrc.slice(0, 2).toUpperCase();
 
+    function digestState(obj) {
+      const raw = JSON.stringify({
+        b: Math.max(0, Math.floor(Number(obj.balance) || 0)),
+        i: Math.max(0, Math.floor(Number(obj.items) || 0)),
+        o: obj.owned || {},
+        d: Number(obj.lastDailyAt) || 0,
+      });
+      let h = 2166136261;
+      const s = raw + "|" + UI_SALT;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function saveGuardedLocalState(key, obj) {
+      localStorage.setItem(key, JSON.stringify({ ...obj, sig: digestState(obj) }));
+    }
+
+    function loadGuardedLocalState(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "null");
+        if (!parsed || parsed.sig !== digestState(parsed)) return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function canFarmNow() {
+      const now = Date.now();
+      if (document.hidden) return false;
+      if (now - lastFarmAt < 120) return false;
+      lastFarmAt = now;
+      return true;
+    }
+
+    function loadLocalState() {
+      const parsed = loadGuardedLocalState(storageKey);
+      if (!parsed) return;
+      state.balance = Math.max(0, Math.floor(Number(parsed.balance) || 0));
+      state.owned = parsed.owned && typeof parsed.owned === "object" ? parsed.owned : {};
+      const ownedSum = ASSETS.reduce((s, a) => s + (Number(state.owned[a.id]) || 0), 0);
+      state.items = Math.max(ownedSum, Math.floor(Number(parsed.items) || 0));
+      state.lastDailyAt = Number(parsed.lastDailyAt) || 0;
+      state.lastPassiveAt = Number(parsed.lastPassiveAt) || Date.now();
+      state.selectedSector = Number(parsed.selectedSector) || 0;
+    }
+
+    function saveLocalState() {
+      saveGuardedLocalState(storageKey, state);
+    }
+
     function getPassivePerSec() {
       return ASSETS.reduce((sum, a) => sum + (Number(state.owned?.[a.id]) || 0) * a.income, 0);
     }
 
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(storageKey);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.balance = Math.max(0, Math.floor(Number(parsed.balance) || 0));
-          state.owned = parsed.owned && typeof parsed.owned === "object" ? parsed.owned : {};
-          const ownedSum = ASSETS.reduce((s, a) => s + (Number(state.owned[a.id]) || 0), 0);
-          state.items = Math.max(ownedSum, Math.floor(Number(parsed.items) || 0));
-          state.lastDailyAt = Number(parsed.lastDailyAt) || 0;
-          state.lastPassiveAt = Number(parsed.lastPassiveAt) || Date.now();
-          state.selectedSector = Number(parsed.selectedSector) || 0;
-        }
-      } catch (_) {}
+    function getRank(balance) {
+      if (balance >= 50000) return "Адмирал";
+      if (balance >= 10000) return "Капитан";
+      if (balance >= 1500) return "Крупье";
+      return "Юнга";
     }
-
-    function saveLocalState() { localStorage.setItem(storageKey, JSON.stringify(state)); }
 
     function applyPassiveTick() {
       const rate = getPassivePerSec();
@@ -429,8 +347,6 @@
       }
     }
 
-    function getRank(balance) { return balance >= 1500 ? "Крупье" : "Завхоз зала"; }
-
     function bumpBalance() {
       const el = document.getElementById("balanceVal");
       el.classList.remove("bump");
@@ -439,57 +355,22 @@
       setTimeout(() => el.classList.remove("bump"), 220);
     }
 
-    function renderRouletteStrip(hitIdx = -1) {
-      const strip = document.getElementById("rouletteStrip");
-      strip.innerHTML = "";
-      ROULETTE_WHEEL.forEach((cell, idx) => {
-        const el = document.createElement("div");
-        el.className = `r-cell ${cell.c}` + (idx === hitIdx ? " hit" : "");
-        el.textContent = cell.n === 0 ? "0" : cell.c === "red" ? `🔴${cell.n}` : `⚫${cell.n}`;
-        strip.appendChild(el);
-      });
-    }
-
-    function renderSectors(pingIdx = -1) {
-      const box = document.getElementById("sectors");
-      box.innerHTML = "";
-      MULTIPLIERS.forEach((mult, idx) => {
-        const el = document.createElement("div");
-        el.className = "sector" + (idx === state.selectedSector ? " active" : "") + (idx === pingIdx ? " wheel-ping" : "");
-        el.textContent = `x${mult} · +${mult * 105}`;
-        el.onclick = () => {
-          if (isSpinningDaily) return;
-          state.selectedSector = idx;
-          saveLocalState();
-          renderSectors();
-        };
-        box.appendChild(el);
-      });
-    }
-
     function renderUI() {
-      const rate = getPassivePerSec();
+      document.getElementById("rankVal").textContent = getRank(state.balance);
+      document.getElementById("passiveVal").textContent = `+${getPassivePerSec()}/сек`;
       document.getElementById("balanceVal").textContent = String(state.balance);
-      document.getElementById("itemsCount").textContent = `${state.items} шт.`;
-      document.getElementById("rankName").textContent = getRank(state.balance);
-      document.getElementById("rankInfo").textContent = `Клик: +1 фиш · Пассив: +${rate}/сек · Бонус выплат: x1.05`;
 
-      const now = Date.now();
-      const left = Math.max(0, state.lastDailyAt + DAY_MS - now);
-      const btn = document.getElementById("spinDailyBtn");
-      const timerEl = document.getElementById("dailyTimer");
-      if (isSpinningDaily) { btn.disabled = true; btn.textContent = "Барабан крутится..."; return; }
-      if (left > 0) {
-        const h = String(Math.floor(left / 3600000)).padStart(2, "0");
-        const m = String(Math.floor((left % 3600000) / 60000)).padStart(2, "0");
-        const s = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
-        btn.disabled = true;
-        btn.textContent = `Доступно через ${h}:${m}:${s}`;
-        timerEl.textContent = `Следующий бесплатный прокрут барабана через ${h}:${m}:${s}`;
+      const leftMs = 86400000 - (Date.now() - (state.lastDailyAt || 0));
+      const dailyBtn = document.getElementById("dailyBtn");
+      const dailyStatus = document.getElementById("dailyStatus");
+      if (leftMs > 0) {
+        const h = Math.floor(leftMs / 3600000);
+        const m = Math.floor((leftMs % 3600000) / 60000);
+        dailyBtn.disabled = true;
+        dailyStatus.textContent = `Кулдаун: ${h}ч ${m}м`;
       } else {
-        btn.disabled = false;
-        btn.textContent = "Крутить барабан";
-        timerEl.textContent = "Готов к запуску";
+        dailyBtn.disabled = isSpinningDaily;
+        dailyStatus.textContent = "Готово к запуску";
       }
     }
 
@@ -517,155 +398,190 @@
       const res = await fetch(`${SUPABASE_URL}/rest/v1/players?on_conflict=tg_id`, {
         method: "POST",
         headers: {
-          apikey: apiKey, Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal",
+          apikey: apiKey,
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal",
         },
         body: JSON.stringify([{
-          tg_id: tgUser.tg_id, username: tgUser.username,
-          balance: safeBalance, updated_at: new Date().toISOString(),
+          tg_id: tgUser.tg_id,
+          username: tgUser.username,
+          balance: safeBalance,
+          updated_at: new Date().toISOString(),
         }]),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
     }
 
     function scheduleSync() {
-      saveLocalState(); renderUI(); bumpBalance();
+      saveLocalState();
+      renderUI();
+      bumpBalance();
       clearTimeout(syncTimer);
       syncTimer = setTimeout(async () => {
-        try { await saveBalanceToCloud(); setSyncDot("ok", `Облако: ${state.balance}`); }
-        catch (err) { setSyncDot("err", `Ошибка облака: ${err.message}`); }
+        try {
+          await saveBalanceToCloud();
+          setSyncDot("ok", `Облако: ${state.balance}`);
+        } catch (err) {
+          setSyncDot("err", `Ошибка облака: ${err.message}`);
+        }
       }, 250);
     }
 
-    function readBet() { return Math.max(1, Math.floor(Number(betInput.value) || 0)); }
-
-    document.getElementById("farmBtn").onclick = () => { state.balance += 1; scheduleSync(); };
-
-    document.getElementById("spinDailyBtn").onclick = async () => {
-      if (isSpinningDaily || Date.now() < state.lastDailyAt + DAY_MS) return;
-      isSpinningDaily = true; renderUI();
-      const targetIdx = Math.floor(Math.random() * MULTIPLIERS.length);
-      const totalSteps = MULTIPLIERS.length * 3 + targetIdx;
-      for (let step = 0; step <= totalSteps; step++) {
-        renderSectors(step % MULTIPLIERS.length);
-        await sleep(55 + Math.pow(step / totalSteps, 2.2) * 210);
-      }
-      state.selectedSector = targetIdx;
-      state.lastDailyAt = Date.now();
-      state.balance += MULTIPLIERS[targetIdx] * 105;
-      isSpinningDaily = false; renderSectors();
-      document.getElementById("dailyTimer").textContent = `Выпало x${MULTIPLIERS[targetIdx]} (+${MULTIPLIERS[targetIdx] * 105} фишек)`;
+    document.getElementById("farmBtn").onclick = () => {
+      if (!canFarmNow()) return;
+      state.balance += 1;
       scheduleSync();
     };
 
-    const betInput = document.getElementById("betInput");
-    const chipBtns = Array.from(document.querySelectorAll(".chip-btn"));
-    const allInBtn = document.getElementById("allInBtn");
-    const clearChipSelection = () => chipBtns.forEach((b) => b.classList.remove("selected"));
-    chipBtns.forEach((btn) => {
-      if (!btn.dataset.bet) return;
-      btn.onclick = () => { betInput.value = btn.dataset.bet; clearChipSelection(); btn.classList.add("selected"); };
-    });
-    allInBtn.onclick = () => { betInput.value = String(Math.max(1, state.balance)); clearChipSelection(); allInBtn.classList.add("selected"); };
-    betInput.addEventListener("input", () => {
-      clearChipSelection();
-      const match = chipBtns.find((b) => b.dataset.bet === betInput.value.trim());
-      if (match) match.classList.add("selected");
-    });
+    document.getElementById("dailyBtn").onclick = () => {
+      if (isSpinningDaily) return;
+      const leftMs = 86400000 - (Date.now() - (state.lastDailyAt || 0));
+      if (leftMs > 0) return;
 
-    document.querySelectorAll("[data-rbet]").forEach((btn) => {
-      btn.onclick = async () => {
-        if (isSpinningRoulette) return;
-        const choice = btn.dataset.rbet;
-        const bet = readBet();
-        const resEl = document.getElementById("rouletteResult");
-        if (state.balance < bet) { resEl.textContent = "Недостаточно фишек"; resEl.className = "result-text lose"; return; }
-        isSpinningRoulette = true;
-        state.balance -= bet; saveLocalState(); renderUI();
-        resEl.textContent = "Шарик крутится..."; resEl.className = "result-text";
-        const targetIdx = Math.floor(Math.random() * ROULETTE_WHEEL.length);
-        const steps = ROULETTE_WHEEL.length * 3 + targetIdx;
-        for (let s = 0; s <= steps; s++) {
-          renderRouletteStrip(s % ROULETTE_WHEEL.length);
-          await sleep(50 + Math.pow(s / steps, 2.2) * 190);
+      isSpinningDaily = true;
+      const badge = document.getElementById("wheelBadge");
+      badge.classList.add("spinning");
+      renderUI();
+
+      setTimeout(() => {
+        const reward = [100, 250, 500, 1000][Math.floor(Math.random() * 4)];
+        state.balance += reward;
+        state.lastDailyAt = Date.now();
+        badge.classList.remove("spinning");
+        isSpinningDaily = false;
+        document.getElementById("dailyStatus").textContent = `Выпало +${reward} фишек!`;
+        scheduleSync();
+      }, 650);
+    };
+
+    document.getElementById("spinSlotsBtn").onclick = () => {
+      const bet = 50;
+      const resEl = document.getElementById("slotResult");
+      if (isSpinningSlots) return;
+      if (state.balance < bet) {
+        resEl.textContent = "Недостаточно фишек";
+        resEl.className = "result-text lose";
+        return;
+      }
+
+      isSpinningSlots = true;
+      state.balance -= bet;
+      scheduleSync();
+
+      const symbols = ["🍒", "🍋", "🏴‍☠️", "💎"];
+      const reels = [document.getElementById("r1"), document.getElementById("r2"), document.getElementById("r3")];
+      reels.forEach((r) => { r.classList.remove("landed"); r.classList.add("spin"); });
+      resEl.textContent = "Крутим...";
+      resEl.className = "result-text";
+
+      const interval = setInterval(() => {
+        reels.forEach((r) => { r.textContent = symbols[Math.floor(Math.random() * symbols.length)]; });
+      }, 80);
+
+      setTimeout(() => {
+        clearInterval(interval);
+        const out = [
+          symbols[Math.floor(Math.random() * symbols.length)],
+          symbols[Math.floor(Math.random() * symbols.length)],
+          symbols[Math.floor(Math.random() * symbols.length)],
+        ];
+        reels.forEach((r, idx) => {
+          r.textContent = out[idx];
+          r.classList.remove("spin");
+          r.classList.add("landed");
+        });
+
+        let payout = 0;
+        if (out[0] === out[1] && out[1] === out[2]) {
+          payout = out[0] === "💎" ? bet * 12 : bet * 5;
+          resEl.textContent = `Джекпот! +${payout}`;
+          resEl.className = "result-text win";
+        } else if (out[0] === out[1] || out[1] === out[2] || out[0] === out[2]) {
+          payout = Math.floor(bet * 1.5);
+          resEl.textContent = `Пара: +${payout}`;
+          resEl.className = "result-text win";
+        } else {
+          resEl.textContent = "Мимо";
+          resEl.className = "result-text lose";
         }
-        const landed = ROULETTE_WHEEL[targetIdx];
-        const win = landed.c === choice ? bet * (choice === "green" ? 14 : 2) : 0;
-        state.balance += win;
-        resEl.textContent = win > 0 ? `Выпало ${landed.n} · Выигрыш: +${win}` : `Выпало ${landed.n} · Проигрыш: -${bet}`;
-        resEl.className = "result-text " + (win > 0 ? "win" : "lose");
-        isSpinningRoulette = false; scheduleSync();
+
+        if (payout > 0) {
+          state.balance += payout;
+          scheduleSync();
+        }
+        isSpinningSlots = false;
+      }, 950);
+    };
+
+    document.querySelectorAll("[data-stars]").forEach((btn) => {
+      btn.onclick = async () => {
+        const stars = Number(btn.dataset.stars);
+        const chips = Number(btn.dataset.pack);
+        const tg = window.Telegram?.WebApp;
+        const status = document.getElementById("donateStatus");
+
+        if (!tg) {
+          status.textContent = "Открой витрину внутри Telegram Mini App";
+          return;
+        }
+
+        if (DONATE_INVOICE_ENDPOINT && typeof tg.openInvoice === "function") {
+          try {
+            status.textContent = `Создаём счёт на ${stars} ⭐...`;
+            const resp = await fetch(DONATE_INVOICE_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                initData: tg.initData || "",
+                tg_id: tgUser.tg_id,
+                stars,
+                chips,
+              }),
+            });
+            const data = await resp.json();
+            if (!resp.ok || !data.invoice_url) throw new Error(data.error || "Нет invoice_url");
+
+            tg.openInvoice(data.invoice_url, (result) => {
+              if (result === "paid") {
+                status.textContent = "Оплата прошла — обновляем баланс из облака...";
+                fetchCloudBalance().then(() => { renderUI(); bumpBalance(); });
+              } else {
+                status.textContent = `Оплата не завершена (${result})`;
+              }
+            });
+            return;
+          } catch (err) {
+            status.textContent = `Ошибка счёта: ${err.message}`;
+            return;
+          }
+        }
+
+        if (typeof tg.sendData === "function") {
+          tg.sendData(JSON.stringify({ type: "donate_invoice", stars, chips, tg_id: tgUser.tg_id }));
+          status.textContent = `Запрос счёта на ${stars} ⭐ отправлен боту`;
+        } else {
+          status.textContent = "Не удалось открыть оплату Stars в этом клиенте";
+        }
       };
     });
 
-    async function flipCoin(choice) {
-      if (isFlippingCoin) return;
-      const bet = readBet();
-      const resEl = document.getElementById("coinResult");
-      if (state.balance < bet) { resEl.textContent = "Недостаточно фишек"; resEl.className = "result-text lose"; return; }
-      isFlippingCoin = true;
-      state.balance -= bet; saveLocalState(); renderUI();
-      resEl.textContent = "Монетка в воздухе..."; resEl.className = "result-text";
-      const coinEl = document.getElementById("coinEl");
-      coinEl.classList.add("flipping");
-      await sleep(950);
-      const outcome = Math.random() < 0.5 ? "heads" : "tails";
-      coinAngle += 720 + (outcome === "tails" ? 180 : 0);
-      coinEl.classList.remove("flipping");
-      coinEl.style.transform = `rotateY(${coinAngle}deg)`;
-      await sleep(950);
-      const win = outcome === choice ? Math.floor(bet * 1.95) : 0;
-      state.balance += win;
-      const sideRu = outcome === "heads" ? "Орёл" : "Решка";
-      resEl.textContent = win > 0 ? `${sideRu} · Выигрыш: +${win}` : `${sideRu} · Проигрыш: -${bet}`;
-      resEl.className = "result-text " + (win > 0 ? "win" : "lose");
-      isFlippingCoin = false; scheduleSync();
-    }
-    document.getElementById("flipHeadsBtn").onclick = () => flipCoin("heads");
-    document.getElementById("flipTailsBtn").onclick = () => flipCoin("tails");
-
-    document.getElementById("spinSlotsBtn").onclick = async () => {
-      if (isSpinningSlots) return;
-      const bet = readBet();
-      const resEl = document.getElementById("slotResult");
-      if (state.balance < bet) { resEl.textContent = "Недостаточно фишек"; resEl.className = "result-text lose"; return; }
-      isSpinningSlots = true; document.getElementById("spinSlotsBtn").disabled = true;
-      resEl.textContent = "Крутим..."; resEl.className = "result-text";
-      state.balance -= bet; saveLocalState(); renderUI();
-      const reels = [document.getElementById("r1"), document.getElementById("r2"), document.getElementById("r3")];
-      reels.forEach((r) => { r.classList.remove("landed"); r.classList.add("spin"); });
-      const finalSymbols = [0, 1, 2].map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
-      const stopTimes = [650, 1050, 1450];
-      const stopped = [false, false, false];
-      const start = performance.now();
-      await new Promise((resolve) => {
-        const tick = (now) => {
-          const elapsed = now - start;
-          for (let i = 0; i < 3; i++) {
-            if (!stopped[i] && elapsed >= stopTimes[i]) {
-              stopped[i] = true; reels[i].textContent = finalSymbols[i];
-              reels[i].classList.remove("spin"); reels[i].classList.add("landed");
-            } else if (!stopped[i]) { reels[i].textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]; }
-          }
-          if (stopped.every(Boolean)) resolve(); else setTimeout(() => requestAnimationFrame(tick), 65);
-        };
-        requestAnimationFrame(tick);
-      });
-      const [a, b, c] = finalSymbols;
-      let win = 0;
-      if (a === b && b === c) win = a === "💎" ? bet * 12 : bet * 5;
-      else if (a === b || b === c || a === c) win = Math.floor(bet * 1.5);
-      state.balance += win;
-      resEl.textContent = win > 0 ? `Выигрыш: +${win}` : `Проигрыш: -${bet}`;
-      resEl.className = "result-text " + (win > 0 ? "win" : "lose");
-      isSpinningSlots = false; document.getElementById("spinSlotsBtn").disabled = false; scheduleSync();
-    };
-
     (async () => {
-      loadLocalState(); applyPassiveTick(); renderSectors(); renderRouletteStrip(); renderUI();
-      try { await fetchCloudBalance(); applyPassiveTick(); renderUI(); setSyncDot("ok", `Облако: ${state.balance}`); }
-      catch (err) { setSyncDot("err", `Ошибка облака: ${err.message}`); }
-      setInterval(() => { applyPassiveTick(); renderUI(); }, 1000);
+      loadLocalState();
+      applyPassiveTick();
+      renderUI();
+      try {
+        await fetchCloudBalance();
+        applyPassiveTick();
+        renderUI();
+        setSyncDot("ok", `Облако: ${state.balance}`);
+      } catch (err) {
+        setSyncDot("err", `Ошибка облака: ${err.message}`);
+      }
+      setInterval(() => {
+        applyPassiveTick();
+        renderUI();
+      }, 1000);
     })();
   </script>
 </body>
