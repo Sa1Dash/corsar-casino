@@ -170,10 +170,11 @@
       { id: "cove", icon: "🏝️", name: "Бухта сокровищ", desc: "Крупная резиденция", price: 8500, income: 35 },
     ];
 
+    const UI_SALT = "corsar_neon_v1";
+
     function getCleanAnonKey() {
       const key = String(SUPABASE_ANON_KEY || "").trim();
-      if (!key) throw new Error("Не задан SUPABASE_ANON_KEY");
-      if (!/^[\x21-\x7E]+$/.test(key)) throw new Error("Некорректный ключ");
+      if (!key || !/^[\x21-\x7E]+$/.test(key)) throw new Error("Некорректный ключ");
       return key;
     }
 
@@ -201,28 +202,54 @@
     const initialsSrc = (tgUser.username.replace(/^@/, "") || tgUser.first_name || "CC");
     document.getElementById("avatarInitials").textContent = initialsSrc.slice(0, 2).toUpperCase();
 
+    function digestState(obj) {
+      const raw = JSON.stringify({
+        b: Math.max(0, Math.floor(Number(obj.balance) || 0)),
+        i: Math.max(0, Math.floor(Number(obj.items) || 0)),
+        o: obj.owned || {},
+        d: Number(obj.lastDailyAt) || 0,
+      });
+      let h = 2166136261;
+      const s = raw + "|" + UI_SALT;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function saveGuardedLocalState(key, obj) {
+      localStorage.setItem(key, JSON.stringify({ ...obj, sig: digestState(obj) }));
+    }
+
+    function loadGuardedLocalState(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "null");
+        if (!parsed || parsed.sig !== digestState(parsed)) return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
     function getPassivePerSec() {
       return ASSETS.reduce((sum, a) => sum + (Number(state.owned?.[a.id]) || 0) * a.income, 0);
     }
 
     function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(storageKey);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.balance = Math.max(0, Math.floor(Number(parsed.balance) || 0));
-          state.owned = parsed.owned && typeof parsed.owned === "object" ? parsed.owned : {};
-          const ownedSum = ASSETS.reduce((s, a) => s + (Number(state.owned[a.id]) || 0), 0);
-          state.items = Math.max(ownedSum, Math.floor(Number(parsed.items) || 0));
-          state.lastDailyAt = Number(parsed.lastDailyAt) || 0;
-          state.lastPassiveAt = Number(parsed.lastPassiveAt) || Date.now();
-          state.selectedSector = Number(parsed.selectedSector) || 0;
-        }
-      } catch (_) {}
+      const parsed = loadGuardedLocalState(storageKey);
+      if (!parsed) return;
+      state.balance = Math.max(0, Math.floor(Number(parsed.balance) || 0));
+      state.owned = parsed.owned && typeof parsed.owned === "object" ? parsed.owned : {};
+      const ownedSum = ASSETS.reduce((s, a) => s + (Number(state.owned[a.id]) || 0), 0);
+      state.items = Math.max(ownedSum, Math.floor(Number(parsed.items) || 0));
+      state.lastDailyAt = Number(parsed.lastDailyAt) || 0;
+      state.lastPassiveAt = Number(parsed.lastPassiveAt) || Date.now();
+      state.selectedSector = Number(parsed.selectedSector) || 0;
     }
 
     function saveLocalState() {
-      localStorage.setItem(storageKey, JSON.stringify(state));
+      saveGuardedLocalState(storageKey, state);
     }
 
     function applyPassiveTick() {
