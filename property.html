@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Corsar Casino — Имущество</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-2: #0e1629;
+      --card: rgba(17, 25, 46, 0.8);
+      --card-2: rgba(25, 37, 66, 0.88);
+      --text: #f3f7ff;
+      --muted: #93a6c9;
+      --gold: #ffbe3b;
+      --gold-2: #ff8a1e;
+      --cyan: #18f0ff;
+      --magenta: #ff3ea5;
+      --ok: #29e39c;
+      --err: #ff4d6d;
+      --border: rgba(24, 240, 255, 0.16);
+      --border-gold: rgba(255, 190, 59, 0.34);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 50% -10%, rgba(255, 174, 36, 0.22), transparent 65%),
+        radial-gradient(520px 360px at 0% 25%, rgba(24, 240, 255, 0.16), transparent 60%),
+        radial-gradient(520px 360px at 100% 55%, rgba(255, 62, 165, 0.15), transparent 62%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+      min-height: 100dvh;
+    }
+
+    .wrap { max-width: 680px; margin: 0 auto; display: grid; gap: 14px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255, 190, 59, 0.13), rgba(24, 240, 255, 0.06));
+      border: 1px solid var(--border-gold); box-shadow: var(--shadow); backdrop-filter: blur(12px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+
+    .avatar {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+      color: #130e04; background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      box-shadow: 0 0 18px rgba(255, 190, 59, 0.35); flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.03em; }
+    .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .sync-dot-only {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 0 12px var(--gold); flex-shrink: 0;
+    }
+    .sync-dot-only.ok { background: var(--ok); box-shadow: 0 0 12px var(--ok); }
+    .sync-dot-only.err { background: var(--err); box-shadow: 0 0 14px var(--err); }
+
+    .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .nav-tab {
+      display: flex; align-items: center; justify-content: center;
+      padding: 10px 12px; border-radius: 13px; text-decoration: none;
+      font-size: 13px; font-weight: 800; color: var(--muted);
+      background: var(--card); border: 1px solid var(--border);
+    }
+
+    .nav-tab.active {
+      color: #130e04; border-color: var(--gold);
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      box-shadow: 0 0 18px rgba(255, 190, 59, 0.35);
+    }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 15px; padding: 12px 13px; box-shadow: var(--shadow);
+    }
+    .stat-card.gold { border-color: var(--border-gold); background: linear-gradient(160deg, rgba(255, 190, 59, 0.14), var(--card)); }
+    .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .val { font-size: 18px; font-weight: 800; margin-top: 4px; }
+
+    .asset-grid { display: grid; gap: 10px; }
+
+    .asset-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px; border-radius: 16px;
+      background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+
+    .asset-icon {
+      width: 46px; height: 46px; border-radius: 13px;
+      display: grid; place-items: center; font-size: 24px;
+      background: var(--card-2); border: 1px solid rgba(24, 240, 255, 0.25); flex-shrink: 0;
+    }
+
+    .asset-meta { min-width: 0; flex: 1; }
+    .asset-name { font-size: 15px; font-weight: 800; }
+    .asset-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .asset-owned { font-size: 12px; color: var(--cyan); font-weight: 700; margin-top: 4px; }
+
+    button {
+      border: 0; border-radius: 12px; padding: 10px 14px;
+      font-weight: 800; font-size: 13px; cursor: pointer;
+      color: #120d04; background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      white-space: nowrap;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .msg { font-size: 13px; font-weight: 700; color: var(--ok); min-height: 18px; }
+    .msg.err { color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="avatar" id="avatarInitials">CC</div>
+        <div style="min-width:0;">
+          <div class="brand-title">CORSAR CASINO</div>
+          <div class="brand-sub" id="playerHandle">@player</div>
+        </div>
+      </div>
+      <div class="sync-dot-only" id="syncDot" title="Статус облака"></div>
+    </header>
+
+    <nav class="nav-tabs">
+      <a class="nav-tab" href="./index.html">Зал</a>
+      <a class="nav-tab active" href="./property.html">Имущество</a>
+    </nav>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="label">Пассив</div>
+        <div class="val" id="passiveVal">+0/сек</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Имущество</div>
+        <div class="val" id="itemsCount">0 шт.</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="label">Фишки</div>
+        <div class="val" id="balanceVal">0</div>
+      </div>
+    </div>
+
+    <div class="msg" id="shopMsg"></div>
+    <div class="asset-grid" id="assetGrid"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://qnuxgzmotxckizyjxjva.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_ZOOo5CR1_2LLNLCaBa1Jyg_baFogloJ";
+    const ASSETS = [
+      { id: "cutlass", icon: "🗡️", name: "Неоновый кортик", desc: "Базовый трофей зала", price: 120, income: 1 },
+      { id: "rum_bar", icon: "🍻", name: "Таверна «Чёрный ром»", desc: "Стабильный поток фишек", price: 650, income: 4 },
+      { id: "galleon", icon: "🏴‍☠️", name: "Корсарский галеон", desc: "Рейды под неоном", price: 2400, income: 12 },
+      { id: "cove", icon: "🏝️", name: "Бухта сокровищ", desc: "Крупная резиденция", price: 8500, income: 35 },
+    ];
+
+    function getCleanAnonKey() {
+      const key = String(SUPABASE_ANON_KEY || "").trim();
+      if (!key) throw new Error("Не задан SUPABASE_ANON_KEY");
+      if (!/^[\x21-\x7E]+$/.test(key)) throw new Error("Некорректный ключ");
+      return key;
+    }
+
+    function getTgUser() {
+      const tg = window.Telegram?.WebApp;
+      tg?.ready();
+      const user = tg?.initDataUnsafe?.user;
+      if (user?.id) {
+        return {
+          tg_id: Number(user.id),
+          username: user.username ? `@${user.username}` : `id${user.id}`,
+          first_name: user.first_name || "CC",
+        };
+      }
+      return { tg_id: 7096355214, username: "id7096355214", first_name: "CC" };
+    }
+
+    const tgUser = getTgUser();
+    const storageKey = `corsar_state_${tgUser.tg_id}`;
+
+    let state = { balance: 0, items: 0, owned: {}, lastDailyAt: 0, lastPassiveAt: 0, selectedSector: 0 };
+    let syncTimer = null;
+
+    document.getElementById("playerHandle").textContent = tgUser.username;
+    const initialsSrc = (tgUser.username.replace(/^@/, "") || tgUser.first_name || "CC");
+    document.getElementById("avatarInitials").textContent = initialsSrc.slice(0, 2).toUpperCase();
+
+    function getPassivePerSec() {
+      return ASSETS.reduce((sum, a) => sum + (Number(state.owned?.[a.id]) || 0) * a.income, 0);
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.balance = Math.max(0, Math.floor(Number(parsed.balance) || 0));
+          state.owned = parsed.owned && typeof parsed.owned === "object" ? parsed.owned : {};
+          const ownedSum = ASSETS.reduce((s, a) => s + (Number(state.owned[a.id]) || 0), 0);
+          state.items = Math.max(ownedSum, Math.floor(Number(parsed.items) || 0));
+          state.lastDailyAt = Number(parsed.lastDailyAt) || 0;
+          state.lastPassiveAt = Number(parsed.lastPassiveAt) || Date.now();
+          state.selectedSector = Number(parsed.selectedSector) || 0;
+        }
+      } catch (_) {}
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function applyPassiveTick() {
+      const rate = getPassivePerSec();
+      const now = Date.now();
+      if (!state.lastPassiveAt) state.lastPassiveAt = now;
+      const elapsedSec = Math.floor((now - state.lastPassiveAt) / 1000);
+      if (elapsedSec > 0 && rate > 0) {
+        state.balance += elapsedSec * rate;
+        state.lastPassiveAt += elapsedSec * 1000;
+        saveLocalState();
+      }
+    }
+
+    function setSyncDot(mode, titleText) {
+      const dot = document.getElementById("syncDot");
+      dot.className = "sync-dot-only " + mode;
+      dot.title = titleText;
+    }
+
+    async function fetchCloudBalance() {
+      const apiKey = getCleanAnonKey();
+      const url = `${SUPABASE_URL}/rest/v1/players?tg_id=eq.${tgUser.tg_id}&select=balance,username,updated_at`;
+      const res = await fetch(url, { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length > 0) {
+        state.balance = Math.max(0, Math.floor(Number(rows[0].balance) || 0));
+        saveLocalState();
+      }
+    }
+
+    async function saveBalanceToCloud() {
+      const apiKey = getCleanAnonKey();
+      const safeBalance = Math.max(0, Math.floor(Number(state.balance) || 0));
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/players?on_conflict=tg_id`, {
+        method: "POST",
+        headers: {
+          apikey: apiKey,
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal",
+        },
+        body: JSON.stringify([{
+          tg_id: tgUser.tg_id,
+          username: tgUser.username,
+          balance: safeBalance,
+          updated_at: new Date().toISOString(),
+        }]),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    }
+
+    function scheduleSync() {
+      saveLocalState();
+      renderAssets();
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        try {
+          await saveBalanceToCloud();
+          setSyncDot("ok", `Облако: ${state.balance}`);
+        } catch (err) {
+          setSyncDot("err", `Ошибка облака: ${err.message}`);
+        }
+      }, 250);
+    }
+
+    function renderAssets() {
+      const rate = getPassivePerSec();
+      document.getElementById("passiveVal").textContent = `+${rate}/сек`;
+      document.getElementById("itemsCount").textContent = `${state.items} шт.`;
+      document.getElementById("balanceVal").textContent = String(state.balance);
+
+      const grid = document.getElementById("assetGrid");
+      grid.innerHTML = "";
+      ASSETS.forEach((asset) => {
+        const count = Number(state.owned[asset.id]) || 0;
+        const card = document.createElement("div");
+        card.className = "asset-card";
+        card.innerHTML = `
+          <div class="asset-icon">${asset.icon}</div>
+          <div class="asset-meta">
+            <div class="asset-name">${asset.name}</div>
+            <div class="asset-desc">${asset.desc} · +${asset.income}/сек</div>
+            <div class="asset-owned">В наличии: ${count} шт.</div>
+          </div>
+          <button type="button" ${state.balance < asset.price ? "disabled" : ""}>Купить · ${asset.price}</button>
+        `;
+        card.querySelector("button").onclick = () => {
+          if (state.balance < asset.price) return;
+          state.balance -= asset.price;
+          state.owned[asset.id] = count + 1;
+          state.items = ASSETS.reduce((s, a) => s + (Number(state.owned[a.id]) || 0), 0);
+          const msg = document.getElementById("shopMsg");
+          msg.textContent = `Куплено: ${asset.name}`;
+          msg.className = "msg";
+          scheduleSync();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    (async () => {
+      loadLocalState();
+      applyPassiveTick();
+      renderAssets();
+      try {
+        await fetchCloudBalance();
+        applyPassiveTick();
+        renderAssets();
+        setSyncDot("ok", `Облако: ${state.balance}`);
+      } catch (err) {
+        setSyncDot("err", `Ошибка облака: ${err.message}`);
+      }
+      setInterval(() => {
+        applyPassiveTick();
+        renderAssets();
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
