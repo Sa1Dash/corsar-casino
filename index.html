@@ -9,8 +9,8 @@
     :root {
       --bg: #070b14;
       --bg-2: #0e1629;
-      --card: rgba(17, 25, 46, 0.82);
-      --card-2: rgba(25, 37, 66, 0.9);
+      --card: rgba(17, 25, 46, 0.84);
+      --card-2: rgba(25, 37, 66, 0.92);
       --text: #f3f7ff;
       --muted: #93a6c9;
       --gold: #ffbe3b;
@@ -77,7 +77,6 @@
       font-size: 13px; font-weight: 800; color: var(--muted);
       background: var(--card); border: 1px solid var(--border);
     }
-
     .nav-tab.active {
       color: #130e04; border-color: var(--gold);
       background: linear-gradient(135deg, var(--gold), var(--gold-2));
@@ -107,6 +106,12 @@
 
     .row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
 
+    input[type="number"] {
+      width: 110px; padding: 9px 11px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      font-weight: 700; font-size: 13px;
+    }
+
     button {
       border: 0; border-radius: 12px; padding: 10px 14px;
       font-weight: 800; font-size: 13px; cursor: pointer;
@@ -117,6 +122,11 @@
       color: #06131a;
       background: linear-gradient(135deg, var(--cyan), #62f5ff);
       box-shadow: 0 6px 18px rgba(24, 240, 255, 0.25);
+    }
+    button.pink {
+      color: #fff;
+      background: linear-gradient(135deg, var(--magenta), #b521ff);
+      box-shadow: 0 6px 18px rgba(255, 62, 165, 0.28);
     }
     button.ghost {
       color: var(--text);
@@ -136,9 +146,25 @@
     .reel.landed { border-color: var(--gold); box-shadow: 0 0 18px rgba(255, 190, 59, 0.45); transform: scale(1.04); }
     @keyframes reel-jitter { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
 
-    .result-text { font-size: 13px; font-weight: 700; color: var(--cyan); }
-    .result-text.win { color: var(--ok); text-shadow: 0 0 12px rgba(41, 227, 156, 0.4); }
-    .result-text.lose { color: var(--err); }
+    /* Рулетка и монетка */
+    .roulette-pocket {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 68px; height: 46px; padding: 0 12px; border-radius: 12px;
+      font-weight: 900; font-size: 16px; border: 1px solid var(--border-gold);
+      background: var(--card-2);
+    }
+    .roulette-pocket.red { background: rgba(255, 77, 109, 0.22); border-color: var(--err); }
+    .roulette-pocket.black { background: rgba(12, 18, 34, 0.95); border-color: var(--cyan); }
+    .roulette-pocket.green { background: rgba(41, 227, 156, 0.22); border-color: var(--ok); }
+
+    .coin-badge {
+      width: 62px; height: 62px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 28px; font-weight: 900;
+      background: radial-gradient(circle at 30% 30%, #ffe699, var(--gold-2));
+      color: #130e04; box-shadow: 0 0 22px rgba(255, 190, 59, 0.35);
+      transition: transform 0.4s ease;
+    }
+    .coin-badge.flip { transform: rotateY(540deg) scale(1.08); }
 
     .wheel-box { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
     .wheel-badge {
@@ -147,6 +173,18 @@
       transition: transform 0.35s ease;
     }
     .wheel-badge.spinning { transform: rotate(360deg); }
+
+    .result-text { font-size: 13px; font-weight: 700; color: var(--cyan); }
+    .result-text.win { color: var(--ok); text-shadow: 0 0 12px rgba(41, 227, 156, 0.4); }
+    .result-text.lose { color: var(--err); }
+
+    .lb-list { display: grid; gap: 7px; }
+    .lb-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 12px; border-radius: 12px;
+      background: var(--card-2); border: 1px solid var(--border); font-size: 13px;
+    }
+    .lb-rank { color: var(--gold); font-weight: 800; margin-right: 8px; }
   </style>
 </head>
 <body>
@@ -194,6 +232,7 @@
       <div class="row">
         <button id="farmBtn" type="button">Нафармить +1</button>
         <button id="dailyBtn" class="neon" type="button">Ежедневный барабан</button>
+        <button id="refreshLbBtn" class="ghost" type="button">Обновить топ</button>
       </div>
     </div>
 
@@ -206,8 +245,40 @@
         <div class="reel" id="r3">💎</div>
       </div>
       <div class="row">
-        <button id="spinSlotsBtn" type="button">Крутить слоты (50)</button>
+        <input id="slotBet" type="number" min="10" step="10" value="50" />
+        <button class="ghost" type="button" data-bet-target="slotBet" data-mult="0.5">½</button>
+        <button class="ghost" type="button" data-bet-target="slotBet" data-mult="2">x2</button>
+        <button id="spinSlotsBtn" type="button">Крутить слоты</button>
         <span id="slotResult" class="result-text"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Рулетка</h2>
+      <p>Красное / Чёрное — x2, Зеро (0) — x14.</p>
+      <div class="row" style="margin-bottom:10px;">
+        <div class="roulette-pocket" id="roulettePocket">—</div>
+        <span id="rouletteResult" class="result-text">Выбери цвет и ставку</span>
+      </div>
+      <div class="row">
+        <input id="rouletteBet" type="number" min="10" step="10" value="100" />
+        <button class="pink" type="button" data-r-color="red">Красное (x2)</button>
+        <button class="ghost" type="button" data-r-color="black">Чёрное (x2)</button>
+        <button class="neon" type="button" data-r-color="green">Зеро (x14)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Монетка</h2>
+      <p>Угадай сторону — x1.95 к ставке.</p>
+      <div class="row" style="margin-bottom:10px;">
+        <div class="coin-badge" id="coinBadge">⚓</div>
+        <span id="coinResult" class="result-text">Орёл или решка</span>
+      </div>
+      <div class="row">
+        <input id="coinBet" type="number" min="10" step="10" value="100" />
+        <button type="button" data-coin="heads">Орёл</button>
+        <button class="neon" type="button" data-coin="tails">Решка</button>
       </div>
     </div>
 
@@ -221,12 +292,19 @@
       </div>
       <p id="donateStatus" style="margin-top:10px; margin-bottom:0;"></p>
     </div>
+
+    <div class="card">
+      <h2>Топ корсаров</h2>
+      <div class="lb-list" id="leaderboardList">
+        <div class="lb-row"><span>Загрузка...</span></div>
+      </div>
+    </div>
   </div>
 
   <script>
     const SUPABASE_URL = "https://qnuxgzmotxckizyjxjva.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_ZOOo5CR1_2LLNLCaBa1Jyg_baFogloJ";
-    const DONATE_INVOICE_ENDPOINT = "https://qnuxgzmotxckizyjxjva.supabase.co/functions/v1/create-stars-invoice";
+    const DONATE_INVOICE_ENDPOINT = "";
 
     const ASSETS = [
       { id: "cutlass", income: 1 },
@@ -265,6 +343,8 @@
     let syncTimer = null;
     let isSpinningSlots = false;
     let isSpinningDaily = false;
+    let isSpinningRoulette = false;
+    let isFlippingCoin = false;
 
     document.getElementById("playerHandle").textContent = tgUser.username;
     const initialsSrc = (tgUser.username.replace(/^@/, "") || tgUser.first_name || "CC");
@@ -392,6 +472,25 @@
       }
     }
 
+    async function fetchLeaderboard() {
+      const apiKey = getCleanAnonKey();
+      const url = `${SUPABASE_URL}/rest/v1/players?select=username,balance&order=balance.desc&limit=5`;
+      const res = await fetch(url, { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      const list = document.getElementById("leaderboardList");
+      if (!Array.isArray(rows) || rows.length === 0) {
+        list.innerHTML = `<div class="lb-row"><span>Пока пусто</span></div>`;
+        return;
+      }
+      list.innerHTML = rows.map((r, i) => `
+        <div class="lb-row">
+          <span><span class="lb-rank">#${i + 1}</span>${r.username || "player"}</span>
+          <strong>${Number(r.balance || 0).toLocaleString("ru-RU")}</strong>
+        </div>
+      `).join("");
+    }
+
     async function saveBalanceToCloud() {
       const apiKey = getCleanAnonKey();
       const safeBalance = Math.max(0, Math.floor(Number(state.balance) || 0));
@@ -428,10 +527,22 @@
       }, 250);
     }
 
+    document.querySelectorAll("[data-bet-target]").forEach((btn) => {
+      btn.onclick = () => {
+        const input = document.getElementById(btn.dataset.betTarget);
+        const next = Math.max(10, Math.floor((Number(input.value) || 50) * Number(btn.dataset.mult)));
+        input.value = String(next);
+      };
+    });
+
     document.getElementById("farmBtn").onclick = () => {
       if (!canFarmNow()) return;
       state.balance += 1;
       scheduleSync();
+    };
+
+    document.getElementById("refreshLbBtn").onclick = () => {
+      fetchLeaderboard().catch(() => {});
     };
 
     document.getElementById("dailyBtn").onclick = () => {
@@ -456,7 +567,7 @@
     };
 
     document.getElementById("spinSlotsBtn").onclick = () => {
-      const bet = 50;
+      const bet = Math.max(10, Math.floor(Number(document.getElementById("slotBet").value) || 50));
       const resEl = document.getElementById("slotResult");
       if (isSpinningSlots) return;
       if (state.balance < bet) {
@@ -514,6 +625,88 @@
       }, 950);
     };
 
+    const RED_NUMS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+    document.querySelectorAll("[data-r-color]").forEach((btn) => {
+      btn.onclick = () => {
+        const pick = btn.dataset.rColor;
+        const bet = Math.max(10, Math.floor(Number(document.getElementById("rouletteBet").value) || 100));
+        const resEl = document.getElementById("rouletteResult");
+        const pocket = document.getElementById("roulettePocket");
+        if (isSpinningRoulette) return;
+        if (state.balance < bet) {
+          resEl.textContent = "Недостаточно фишек";
+          resEl.className = "result-text lose";
+          return;
+        }
+
+        isSpinningRoulette = true;
+        state.balance -= bet;
+        scheduleSync();
+        resEl.textContent = "Шарик крутится...";
+        resEl.className = "result-text";
+
+        setTimeout(() => {
+          const num = Math.floor(Math.random() * 37);
+          const color = num === 0 ? "green" : (RED_NUMS.has(num) ? "red" : "black");
+          pocket.textContent = String(num);
+          pocket.className = "roulette-pocket " + color;
+
+          let payout = 0;
+          if (pick === color) payout = color === "green" ? bet * 14 : bet * 2;
+          if (payout > 0) {
+            state.balance += payout;
+            resEl.textContent = `Выпало ${num} — выигрыш +${payout}`;
+            resEl.className = "result-text win";
+            scheduleSync();
+          } else {
+            resEl.textContent = `Выпало ${num} — мимо`;
+            resEl.className = "result-text lose";
+          }
+          isSpinningRoulette = false;
+        }, 700);
+      };
+    });
+
+    document.querySelectorAll("[data-coin]").forEach((btn) => {
+      btn.onclick = () => {
+        const side = btn.dataset.coin;
+        const bet = Math.max(10, Math.floor(Number(document.getElementById("coinBet").value) || 100));
+        const resEl = document.getElementById("coinResult");
+        const badge = document.getElementById("coinBadge");
+        if (isFlippingCoin) return;
+        if (state.balance < bet) {
+          resEl.textContent = "Недостаточно фишек";
+          resEl.className = "result-text lose";
+          return;
+        }
+
+        isFlippingCoin = true;
+        state.balance -= bet;
+        scheduleSync();
+        badge.classList.add("flip");
+        resEl.textContent = "Подбрасываем...";
+        resEl.className = "result-text";
+
+        setTimeout(() => {
+          const rolled = Math.random() < 0.5 ? "heads" : "tails";
+          badge.textContent = rolled === "heads" ? "⚓" : "💀";
+          badge.classList.remove("flip");
+
+          if (rolled === side) {
+            const payout = Math.floor(bet * 1.95);
+            state.balance += payout;
+            resEl.textContent = `${rolled === "heads" ? "Орёл" : "Решка"} — +${payout}`;
+            resEl.className = "result-text win";
+            scheduleSync();
+          } else {
+            resEl.textContent = `${rolled === "heads" ? "Орёл" : "Решка"} — мимо`;
+            resEl.className = "result-text lose";
+          }
+          isFlippingCoin = false;
+        }, 550);
+      };
+    });
+
     document.querySelectorAll("[data-stars]").forEach((btn) => {
       btn.onclick = async () => {
         const stars = Number(btn.dataset.stars);
@@ -532,12 +725,7 @@
             const resp = await fetch(DONATE_INVOICE_ENDPOINT, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                initData: tg.initData || "",
-                tg_id: tgUser.tg_id,
-                stars,
-                chips,
-              }),
+              body: JSON.stringify({ initData: tg.initData || "", tg_id: tgUser.tg_id, stars, chips }),
             });
             const data = await resp.json();
             if (!resp.ok || !data.invoice_url) throw new Error(data.error || "Нет invoice_url");
@@ -578,6 +766,7 @@
       } catch (err) {
         setSyncDot("err", `Ошибка облака: ${err.message}`);
       }
+      fetchLeaderboard().catch(() => {});
       setInterval(() => {
         applyPassiveTick();
         renderUI();
