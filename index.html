@@ -99,6 +99,10 @@
       background: var(--card); border: 1px solid var(--border);
       border-radius: 18px; padding: 15px; box-shadow: var(--shadow);
     }
+    .card.bet-dock {
+      border-color: var(--border-gold);
+      background: linear-gradient(150deg, rgba(255, 190, 59, 0.12), rgba(24, 240, 255, 0.05) 55%, var(--card));
+    }
     .card h2 { margin: 0 0 6px; font-size: 17px; }
     .card p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
 
@@ -106,7 +110,7 @@
 
     .bet-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .chip {
-      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      padding: 7px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
       background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
       box-shadow: none;
     }
@@ -116,9 +120,9 @@
     }
 
     input[type="number"] {
-      width: 112px; padding: 9px 11px; border-radius: 11px;
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
-      font-weight: 700; font-size: 13px;
+      width: 126px; padding: 9px 11px; border-radius: 11px;
+      border: 1px solid var(--border-gold); background: var(--card-2); color: var(--text);
+      font-weight: 800; font-size: 14px;
     }
 
     button {
@@ -230,6 +234,24 @@
     </div>
 
     <div id="viewHall" class="wrap" style="gap:14px;">
+      <div class="card bet-dock">
+        <h2>Ставка стола</h2>
+        <p>Единая ставка для мини-слотов, рулетки и монетки.</p>
+        <div class="bet-presets" id="sharedPresets">
+          <button class="chip" type="button" data-val="50">50</button>
+          <button class="chip active" type="button" data-val="150">150</button>
+          <button class="chip" type="button" data-val="500">500</button>
+          <button class="chip" type="button" data-val="1000">1 000</button>
+          <button class="chip" type="button" data-val="2000">2 000</button>
+        </div>
+        <div class="row">
+          <input id="sharedBet" type="number" min="10" step="10" value="150" aria-label="Ставка" />
+          <button class="ghost" type="button" data-mult="0.5">½</button>
+          <button class="ghost" type="button" data-mult="2">x2</button>
+          <button class="ghost" type="button" id="maxBetBtn">MAX</button>
+        </div>
+      </div>
+
       <div class="card">
         <h2>Фарм и барабан удачи</h2>
         <p>Собирай фишки в зале или крути ежедневный барабан (раз в 24 часа).</p>
@@ -252,17 +274,8 @@
           <div class="reel" id="r2">🍋</div>
           <div class="reel" id="r3">💎</div>
         </div>
-        <div class="bet-presets" data-presets-for="slotBet">
-          <button class="chip active" type="button" data-val="50">50</button>
-          <button class="chip" type="button" data-val="150">150</button>
-          <button class="chip" type="button" data-val="500">500</button>
-          <button class="chip" type="button" data-val="1000">1 000</button>
-        </div>
         <div class="row">
-          <input id="slotBet" type="number" min="10" step="10" value="50" />
-          <button class="ghost" type="button" data-bet-target="slotBet" data-mult="0.5">½</button>
-          <button class="ghost" type="button" data-bet-target="slotBet" data-mult="2">x2</button>
-          <button id="spinSlotsBtn" type="button">Крутить слоты (50)</button>
+          <button id="spinSlotsBtn" type="button">Крутить слоты (150)</button>
           <span id="slotResult" class="result-text"></span>
         </div>
       </div>
@@ -272,16 +285,9 @@
         <p>Красное / Чёрное — x2, Зеро (0) — x14.</p>
         <div class="row" style="margin-bottom:10px;">
           <div class="roulette-pocket" id="roulettePocket">—</div>
-          <span id="rouletteResult" class="result-text">Выбери цвет и ставку</span>
-        </div>
-        <div class="bet-presets" data-presets-for="rouletteBet">
-          <button class="chip" type="button" data-val="50">50</button>
-          <button class="chip active" type="button" data-val="100">100</button>
-          <button class="chip" type="button" data-val="500">500</button>
-          <button class="chip" type="button" data-val="2000">2 000</button>
+          <span id="rouletteResult" class="result-text">Выбери цвет</span>
         </div>
         <div class="row">
-          <input id="rouletteBet" type="number" min="10" step="10" value="100" />
           <button class="pink" type="button" data-r-color="red">Красное (x2)</button>
           <button class="ghost" type="button" data-r-color="black">Чёрное (x2)</button>
           <button class="neon" type="button" data-r-color="green">Зеро (x14)</button>
@@ -295,14 +301,7 @@
           <div class="coin-badge" id="coinBadge">⚓</div>
           <span id="coinResult" class="result-text">Орёл или решка</span>
         </div>
-        <div class="bet-presets" data-presets-for="coinBet">
-          <button class="chip" type="button" data-val="50">50</button>
-          <button class="chip active" type="button" data-val="100">100</button>
-          <button class="chip" type="button" data-val="500">500</button>
-          <button class="chip" type="button" data-val="2000">2 000</button>
-        </div>
         <div class="row">
-          <input id="coinBet" type="number" min="10" step="10" value="100" />
           <button type="button" data-coin="heads">Орёл</button>
           <button class="neon" type="button" data-coin="tails">Решка</button>
         </div>
@@ -378,17 +377,25 @@
     const initialsSrc = (tgUser.username.replace(/^@/, "") || tgUser.first_name || "CC");
     document.getElementById("avatarInitials").textContent = initialsSrc.slice(0, 2).toUpperCase();
 
-    function syncSlotButtonLabel() {
-      const bet = Math.max(10, Math.floor(Number(document.getElementById("slotBet").value) || 50));
-      document.getElementById("spinSlotsBtn").textContent = `Крутить слоты (${bet.toLocaleString("ru-RU")})`;
+    function getSharedBet() {
+      return Math.max(10, Math.floor(Number(document.getElementById("sharedBet").value) || 150));
     }
 
-    function setActivePreset(inputId, value) {
-      const group = document.querySelector(`[data-presets-for="${inputId}"]`);
-      if (!group) return;
-      group.querySelectorAll(".chip").forEach((chip) => {
+    function setActiveSharedPreset(value) {
+      document.querySelectorAll("#sharedPresets .chip").forEach((chip) => {
         chip.classList.toggle("active", Number(chip.dataset.val) === Number(value));
       });
+    }
+
+    function setSharedBet(value) {
+      const next = Math.max(10, Math.floor(Number(value) || 10));
+      document.getElementById("sharedBet").value = String(next);
+      setActiveSharedPreset(next);
+      syncSlotButtonLabel();
+    }
+
+    function syncSlotButtonLabel() {
+      document.getElementById("spinSlotsBtn").textContent = `Крутить слоты (${getSharedBet().toLocaleString("ru-RU")})`;
     }
 
     document.querySelectorAll(".nav-tab[data-view]").forEach((tab) => {
@@ -401,22 +408,22 @@
       };
     });
 
-    document.querySelectorAll("[data-presets-for]").forEach((group) => {
-      const targetId = group.dataset.presetsFor;
-      const input = document.getElementById(targetId);
-      group.querySelectorAll(".chip").forEach((chip) => {
-        chip.onclick = () => {
-          input.value = chip.dataset.val;
-          setActivePreset(targetId, chip.dataset.val);
-          if (targetId === "slotBet") syncSlotButtonLabel();
-        };
-      });
+    document.querySelectorAll("#sharedPresets .chip").forEach((chip) => {
+      chip.onclick = () => setSharedBet(chip.dataset.val);
     });
 
-    document.getElementById("slotBet").addEventListener("input", (e) => {
-      setActivePreset("slotBet", e.target.value);
+    document.getElementById("sharedBet").addEventListener("input", (e) => {
+      setActiveSharedPreset(e.target.value);
       syncSlotButtonLabel();
     });
+
+    document.querySelectorAll(".bet-dock [data-mult]").forEach((btn) => {
+      btn.onclick = () => setSharedBet(getSharedBet() * Number(btn.dataset.mult));
+    });
+
+    document.getElementById("maxBetBtn").onclick = () => {
+      setSharedBet(state.balance >= 10 ? state.balance : 10);
+    };
 
     function digestState(obj) {
       const raw = JSON.stringify({
@@ -595,17 +602,6 @@
       }, 250);
     }
 
-    document.querySelectorAll("[data-bet-target]").forEach((btn) => {
-      btn.onclick = () => {
-        const id = btn.dataset.betTarget;
-        const input = document.getElementById(id);
-        const next = Math.max(10, Math.floor((Number(input.value) || 50) * Number(btn.dataset.mult)));
-        input.value = String(next);
-        setActivePreset(id, next);
-        if (id === "slotBet") syncSlotButtonLabel();
-      };
-    });
-
     document.getElementById("farmBtn").onclick = () => {
       if (!canFarmNow()) return;
       state.balance += 1;
@@ -638,7 +634,7 @@
     };
 
     document.getElementById("spinSlotsBtn").onclick = () => {
-      const bet = Math.max(10, Math.floor(Number(document.getElementById("slotBet").value) || 50));
+      const bet = getSharedBet();
       const resEl = document.getElementById("slotResult");
       if (isSpinningSlots) return;
       if (state.balance < bet) {
@@ -700,7 +696,7 @@
     document.querySelectorAll("[data-r-color]").forEach((btn) => {
       btn.onclick = () => {
         const pick = btn.dataset.rColor;
-        const bet = Math.max(10, Math.floor(Number(document.getElementById("rouletteBet").value) || 100));
+        const bet = getSharedBet();
         const resEl = document.getElementById("rouletteResult");
         const pocket = document.getElementById("roulettePocket");
         if (isSpinningRoulette) return;
@@ -741,7 +737,7 @@
     document.querySelectorAll("[data-coin]").forEach((btn) => {
       btn.onclick = () => {
         const side = btn.dataset.coin;
-        const bet = Math.max(10, Math.floor(Number(document.getElementById("coinBet").value) || 100));
+        const bet = getSharedBet();
         const resEl = document.getElementById("coinResult");
         const badge = document.getElementById("coinBadge");
         if (isFlippingCoin) return;
